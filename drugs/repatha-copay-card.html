@@ -812,6 +812,31 @@
 
       <section class="content-section" aria-labelledby="pharmacy-troubleshooting">
         <h2 id="pharmacy-troubleshooting">What to Do at the Pharmacy (If Something Goes Wrong)</h2>
+        <aside class="callout callout-info" aria-label="Repatha savings help">
+          <p><strong>Did the pharmacy give you a higher price than you expected?</strong></p>
+          <p>Ask which part didn’t go through — your insurance or the savings card. Write down the exact message so you know what to ask about next.</p>
+          <p><a href="/drugs/repatha/#payment-options">Compare Repatha payment options for free</a> or keep reading for troubleshooting steps.</p>
+          <p><a id="guide-help" href="/get-help/?drug=repatha">See the free checklist option and guided help from $9.99 →</a></p>
+          <p>SaveRx charges only for optional guidance. We can’t overturn an insurance denial or guarantee savings.</p>
+        </aside>
+        <script>
+          (function () {
+            var link = document.getElementById('guide-help');
+            function record(name) {
+              if (typeof window.gtag === 'function') {
+                window.gtag('event', name, {drug_slug: 'repatha', placement: 'guide_troubleshooting'});
+              }
+            }
+            link.addEventListener('click', function () { record('assist_cta_click'); });
+            if (!window.IntersectionObserver) return;
+            new IntersectionObserver(function (entries, observer) {
+              if (entries.some(function (entry) { return entry.intersectionRatio >= 0.5; })) {
+                observer.disconnect();
+                record('assist_cta_view');
+              }
+            }, {threshold: 0.5}).observe(link);
+          })();
+        </script>
         <p>Even when you've done everything right, things can go sideways. Most issues come down to: <strong>the copay card wasn't applied</strong>, <strong>a PA is missing</strong>, or <strong>insurance denied coverage</strong>. All are fixable.</p>
 
         <h3>If the price is still high ($100+ instead of $5)</h3>

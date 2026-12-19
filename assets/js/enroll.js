@@ -131,8 +131,10 @@
       $("#recapDrug").textContent=state.drug_brand+" · "+insuranceLabels[state.insurance_category];
       $("#recapService").textContent=labels[state.service_preference];
       $("#contactIntro").textContent=isPaid()?"A guide will review your request and follow up by email, usually within 1 business day.":"Get a confirmation by email and start with your free steps on the next screen.";
-      $("#submitIntake").textContent=isPaid()?"Request my guided help →":"Get my free next steps →";
-      $("#submitNote").textContent=isPaid()?"No card required. No payment today.":"Free to use. No payment details needed.";
+      $("#submitIntake").textContent=isPaid()?"Request email follow-up →":"Get my free next steps →";
+      $("#submitNote").textContent = !isPaid() ? "Free to use. No payment details needed."
+        : STRIPE_LINKS[state.service_preference] ? "You can review checkout after submitting. This request does not charge you."
+        : "No charge today. We’ll email availability and payment details before you decide.";
     }
     if(id==="done") {
       $("#doneMessage").textContent=isPaid()?"Your request is on its way. A guide will follow up by email, usually within 1 business day. If you don’t hear from us, contact help@saverx.ai.":"Your free starting steps are below. Look out for a confirmation email, and check spam if it doesn’t arrive.";
@@ -209,7 +211,12 @@
       busy=true;$("#submitIntake").disabled=true;$("#contactMsg").textContent="Sending your request…";
       postIntake().then(function(){
         state.submitted=true;stepComplete("contact");track("intake_complete",{drug_slug:state.drug_slug||"none",insurance_category:state.insurance_category,tier:state.service_preference});
-        if(isPaid()){setupCheckout();show("checkout");}else show("done");
+        if (isPaid()) {
+          setupCheckout();
+          show("checkout");
+          track(STRIPE_LINKS[state.service_preference] ? "checkout_offered" : "reservation_requested",
+            {tier: state.service_preference});
+        } else show("done");
       }).catch(function(){error("#contactMsg","We couldn’t send your request. Please try again, or email help@saverx.ai.");}).finally(function(){busy=false;$("#submitIntake").disabled=false;});
     });
     $$("[data-back]").forEach(function(b){b.addEventListener("click",function(){show(ORDER[Math.max(0,ORDER.indexOf(current)-1)]);});});
