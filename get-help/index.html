@@ -54,14 +54,14 @@
       <h1>Help with <em>enrollment.</em></h1>
       <p>Get a free checklist or request a guide to walk you through a savings application.</p>
       <div class="paper-scene" aria-hidden="true"><div class="paper-back"></div><div class="paper-ticket"><span>YOUR NEXT CHAPTER</span><strong>Less paperwork.<br>More possibilities.</strong><div class="ticket-line"></div><small>SaveRx · A human in your corner</small></div><div class="paper-seal">hello,<br>help.</div><svg class="paper-spark" viewBox="0 0 100 100"><path d="M43 0h14v32L80 9l10 10-23 24h33v14H67l23 24-10 10-23-23v32H43V68L20 91 10 81l23-24H0V43h33L10 19 20 9l23 23Z" fill="currentColor"/></svg></div>
-      <ul class="help-benefits"><li><span>01</span> Tell us where you’re stuck</li><li><span>02</span> Choose free steps or personal guidance</li><li><span>03</span> Get a clear plan for what’s next</li></ul>
+      <ul class="help-benefits"><li><span>01</span> Enter your medication and coverage</li><li><span>02</span> Choose free steps or personal guidance</li><li><span>03</span> Get a clear plan for what’s next</li></ul>
       <p class="intro-fine">Free self-service option · Guided help from $9.99<br>No payment needed to request help today.</p>
     </aside>
     <div class="help-workspace">
       <nav class="stage-nav" aria-label="Your progress"><ol><li data-stage="about" aria-current="step"><span>1</span> About you</li><li data-stage="help"><span>2</span> Your help</li><li data-stage="signup"><span>3</span> Review</li></ol></nav>
       <div class="progress" role="progressbar" aria-label="Intake progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressBar"></div></div>
       <section class="help-card" data-step="insurance">
-        <p class="step-kicker">LET’S START WITH THE BASICS</p><h2 tabindex="-1">Which medication do you need help with?</h2><p class="sub">Choose your coverage and prescription status to see your options. You can select “I’m not sure” for coverage.</p>
+        <p class="step-kicker">LET’S START WITH THE BASICS</p><h2 tabindex="-1">Which medication do you need help with?</h2><p class="sub">Choose your coverage, or select “I’m not sure” to continue.</p>
         <label class="field"><span>Medication name</span><input id="drugInput" type="text" list="drugList" placeholder="Start typing a medication name" autocomplete="off" maxlength="100" aria-describedby="drugMsg"><datalist id="drugList"></datalist></label><p class="msg" id="drugMsg" role="alert"></p>
         <fieldset data-group="insurance"><legend>What kind of insurance do you have?</legend><div class="option-grid">
           <button class="opt" data-value="commercial" type="button" aria-pressed="false"><b>Private insurance</b><small>Employer or marketplace</small></button>
@@ -71,33 +71,19 @@
           <button class="opt opt-wide" data-value="unsure" type="button" aria-pressed="false"><b>I’m not sure</b><small>We can start there, too.</small></button>
         </div></fieldset>
         <p class="notice" id="govNotice" hidden role="status">Manufacturer copay cards generally aren’t available with Medicare or Medicaid. We’ll focus on other assistance routes, such as patient assistance programs, where available. Eligibility varies.</p>
-        <fieldset data-group="prescription"><legend>Do you have a prescription?</legend><div class="choice-row"><button class="opt" type="button" data-value="yes" aria-pressed="false">Yes, I have it</button><button class="opt" type="button" data-value="pending" aria-pressed="false">Visit scheduled</button><button class="opt" type="button" data-value="no" aria-pressed="false">Not yet</button></div></fieldset>
-        <p class="field-hint" id="rxNotice" hidden>You can explore savings now. You’ll need a valid prescription to receive medication; SaveRx doesn’t prescribe.</p>
-        <p id="situationMsg" class="msg" role="alert"></p><div class="actions"><span class="quiet">No insurance card or ID needed.</span><button class="btn" id="situationContinue" type="button">Find my next step <span aria-hidden="true">→</span></button></div>
-      </section>
-      <section class="help-card" data-step="difficulty" hidden>
-        <p class="step-kicker">A LITTLE MORE ABOUT YOU</p><h2 tabindex="-1">Where could you use a hand?</h2><p class="sub">Choose the closest match for <b data-drug-name>your medication</b>. You don’t need to have it all figured out.</p>
-        <fieldset data-group="difficulty"><legend class="sr-only">Your main difficulty</legend><div class="option-grid">
-          <button class="opt" data-value="which_program" type="button" aria-pressed="false"><b>Finding my options</b><small>Which program might fit me?</small></button>
-          <button class="opt" data-value="application_confusing" type="button" aria-pressed="false"><b>Filling out forms</b><small>The application is confusing.</small></button>
-          <button class="opt" data-value="denied_pa" type="button" aria-pressed="false"><b>A denial or delay</b><small>Coverage or prior authorization</small></button>
-          <button class="opt" data-value="renewal" type="button" aria-pressed="false"><b>A card that stopped working</b><small>Renewal or troubleshooting</small></button>
-          <button class="opt" data-value="pharmacy_issue" type="button" aria-pressed="false"><b>A pharmacy issue</b><small>My savings aren’t applying.</small></button>
-          <button class="opt" data-value="still_too_expensive" type="button" aria-pressed="false"><b>It’s still too expensive</b><small>I need another way forward.</small></button>
-        </div></fieldset>
-        <details class="optional-note"><summary>Anything else? <span>(optional)</span></summary><label class="field"><span>A little context, in your own words</span><textarea id="difficultyText" maxlength="500" placeholder="Please leave out insurance IDs and other sensitive details."></textarea></label></details>
-        <p id="difficultyMsg" class="msg" role="alert"></p><div class="actions"><button class="btn-ghost" data-back type="button">← Back</button><button class="btn" id="difficultyContinue" type="button">See my help options →</button></div>
+        <p id="situationMsg" class="msg" role="alert"></p><div class="actions"><span class="quiet">No insurance card or ID needed.</span><button class="btn" id="situationContinue" type="button">See my options <span aria-hidden="true">→</span></button></div>
       </section>
       <section class="help-card" data-step="preference" hidden>
         <p class="step-kicker">YOUR HELP, YOUR WAY · EARLY ACCESS</p><h2 tabindex="-1">Choose the help you need</h2><p class="sub">You can apply directly for free. The prices below cover optional SaveRx guidance.</p>
         <p class="route-note" id="routeNote"></p>
         <fieldset data-group="preference"><legend class="sr-only">Choose a service</legend>
+          <button class="opt plan" data-value="free_self" type="button" aria-pressed="false"><span class="plan-heading"><b>The do-it-myself checklist</b><span class="price">Free</span></span><span class="plan-description">Start with steps you can follow yourself, with official resources for your medication.</span></button>
           <button class="opt plan plan-guided" data-value="paid_999" type="button" aria-pressed="false"><span class="plan-tag">A HUMAN IN YOUR CORNER</span><span class="plan-heading"><b>Guided enrollment</b><span class="price">$9.99<small>service fee</small></span></span><span class="plan-description">A guide reviews possible program fit and walks you through the official application, one-to-one.</span><span class="plan-foot">For when you’d like a little backup.</span></button>
           <button class="opt plan" data-value="paid_1999" type="button" aria-pressed="false"><span class="plan-heading"><b>Guidance + follow-up</b><span class="price">$19.99<small>service fee</small></span></span><span class="plan-description">Guided enrollment, plus renewal reminders and help if your savings card is denied or stops working.</span></button>
-          <button class="opt plan" data-value="free_self" type="button" aria-pressed="false"><span class="plan-heading"><b>The do-it-myself checklist</b><span class="price">Free</span></span><span class="plan-description">Start with steps you can follow yourself, with official resources for your medication.</span></button>
+
 
         </fieldset>
-        <p class="field-hint">No payment today. For paid help, we’ll confirm availability and payment details before you proceed. Program approval and savings aren’t guaranteed.</p>
+        <p class="field-hint">Requesting help is free. You decide whether to pay for guidance. Program approval and savings aren’t guaranteed.</p>
         <p id="preferenceMsg" class="msg" role="alert"></p><div class="actions"><button class="btn-ghost" data-back type="button">← Back</button><button class="btn" id="preferenceContinue" type="button">Review my choice →</button></div>
       </section>
       <section class="help-card" data-step="contact" hidden>
@@ -106,9 +92,23 @@
         <form id="contactForm" novalidate>
           <input type="text" id="hp" name="website" class="hp" tabindex="-1" aria-hidden="true" autocomplete="off">
           <label class="field"><span>Your email</span><input id="emailInput" type="email" inputmode="email" autocomplete="email" required placeholder="you@example.com" aria-describedby="contactMsg"></label>
+          <details class="optional-note">
+            <summary>Tell us where you’re stuck <span>(optional)</span></summary>
+        <fieldset data-group="prescription"><legend>Do you have a prescription?</legend><div class="choice-row"><button class="opt" type="button" data-value="yes" aria-pressed="false">Yes, I have it</button><button class="opt" type="button" data-value="pending" aria-pressed="false">Visit scheduled</button><button class="opt" type="button" data-value="no" aria-pressed="false">Not yet</button></div></fieldset>
+        <p class="field-hint" id="rxNotice" hidden>You can explore savings now. You’ll need a valid prescription to receive medication; SaveRx doesn’t prescribe.</p>
+        <fieldset data-group="difficulty"><legend>Where could you use a hand?</legend><div class="option-grid">
+          <button class="opt" data-value="which_program" type="button" aria-pressed="false"><b>Finding my options</b><small>Which program might fit me?</small></button>
+          <button class="opt" data-value="application_confusing" type="button" aria-pressed="false"><b>Filling out forms</b><small>The application is confusing.</small></button>
+          <button class="opt" data-value="denied_pa" type="button" aria-pressed="false"><b>A denial or delay</b><small>Coverage or prior authorization</small></button>
+          <button class="opt" data-value="renewal" type="button" aria-pressed="false"><b>A card that stopped working</b><small>Renewal or troubleshooting</small></button>
+          <button class="opt" data-value="pharmacy_issue" type="button" aria-pressed="false"><b>A pharmacy issue</b><small>My savings aren’t applying.</small></button>
+          <button class="opt" data-value="still_too_expensive" type="button" aria-pressed="false"><b>It’s still too expensive</b><small>I need another way forward.</small></button>
+        </div></fieldset>
+            <label class="field"><span>A little context, in your own words</span><textarea id="difficultyText" maxlength="500" placeholder="Please leave out insurance IDs and other sensitive details."></textarea></label>
+          </details>
           <details class="optional-note"><summary>Prefer a call or text? <span>Add a number (optional)</span></summary><label class="field"><span>Mobile number</span><input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 555-5555"></label><div class="consent-row" id="smsConsentRow" hidden><input type="checkbox" id="smsConsent"><label for="smsConsent">I agree to texts from SaveRx about my enrollment help. Message/data rates may apply. Reply STOP to opt out.</label></div></details>
           <div class="consent-row"><input type="checkbox" id="consentCheck" required><label for="consentCheck">I agree that SaveRx may store my information and email me about savings-program enrollment help. <a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a>.</label></div>
-          <p id="contactMsg" class="msg" role="alert"></p><button class="btn btn-full" id="submitIntake" type="submit">Request my guided help →</button><p class="submit-note" id="submitNote">No card required. No payment today.</p><div class="actions"><button class="btn-ghost" data-back type="button">← Back</button><span class="quiet">Email &amp; phone stay out of analytics.</span></div>
+          <p id="contactMsg" class="msg" role="alert"></p><button class="btn btn-full" id="submitIntake" type="submit">Request my guided help →</button><p class="submit-note" id="submitNote">No card required to submit a request.</p><div class="actions"><button class="btn-ghost" data-back type="button">← Back</button><span class="quiet">Email &amp; phone stay out of analytics.</span></div>
         </form>
       </section>
       <section class="help-card" data-step="checkout" hidden>
@@ -117,7 +117,7 @@
         <div id="checkoutReserve"><p class="notice">You haven’t been charged. A guide will usually email within one business day to confirm availability and explain how to pay. You can decide then.</p><button class="btn" id="reserveContinue" type="button">See my next steps →</button></div>
       </section>
       <section class="help-card" data-step="done" hidden>
-        <div class="done-mark" aria-hidden="true">✓</div><p class="step-kicker">ONE STEP FORWARD</p><h2 tabindex="-1">A lighter lift starts here.</h2><p id="doneMessage" class="sub">Look out for an email with your next steps. If it doesn’t arrive, check spam or contact help@saverx.ai.</p><p id="doneCheckoutMsg" class="notice" hidden>You’ve returned from checkout. Your payment confirmation will come from the payment provider.</p>
+        <div class="done-mark" aria-hidden="true">✓</div><p class="step-kicker">ONE STEP FORWARD</p><h2 tabindex="-1">A lighter lift starts here.</h2><p id="doneMessage" class="sub">Look out for an email with your next steps. If it doesn’t arrive, check spam or contact help@saverx.ai.</p><p id="doneCheckoutMsg" class="notice" hidden>You’ve returned from checkout. Check your Stripe receipt to confirm payment. If you’re unsure, contact help@saverx.ai before trying again.</p>
         <div class="next-steps"><h3>While you’re here</h3><ol><li id="checklistRoute">Check the official program’s current eligibility rules.</li><li id="checklistRx">Keep your prescription and insurance information handy.</li><li>Apply directly if you’re ready. SaveRx help is always optional.</li></ol></div><a class="btn" href="/drugs/" id="doneOfficialLink">Explore my medication’s savings →</a>
       </section>
       <noscript><div class="help-card">This guided form needs JavaScript. You can <a href="/drugs/">browse medication savings</a> or <a href="mailto:help@saverx.ai">email us for help</a>.</div></noscript>
@@ -127,7 +127,7 @@
   </main>
 
   <script defer src="/assets/js/track.js"></script>
-  <script defer src="/assets/js/enroll.js"></script>
+  <script defer src="/assets/js/enroll.js?v=3"></script>
 <script defer src="/assets/js/relief.js"></script><footer class="relief-footer">
   <div class="relief-footer-inner">
     <div class="relief-footer-top">
