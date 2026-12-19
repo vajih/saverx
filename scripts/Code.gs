@@ -838,6 +838,14 @@ function fetchGa4SmsViews() {
   } catch (e) { return { views: null, error: e.toString() }; }
 }
 
+// Confirmed internal test. Match only its intake ID without publishing it or an email.
+function isTestEnrollment_(id) {
+  if (!id) return false;
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(id).trim(), Utilities.Charset.UTF_8);
+  var digest = bytes.map(function (b) { return ("0" + (b & 255).toString(16)).slice(-2); }).join("");
+  return digest === "322b7840e543e297a9af56e87faee347d6eff113a24807454f94f52b19ec1ebe";
+}
+
 function computeEnrollMetrics() {
   var ss = SpreadsheetApp.openById(SHEET_ID);
   var now = new Date();
@@ -875,6 +883,7 @@ function computeEnrollMetrics() {
   if (enroll) {
     var er = enroll.getDataRange().getValues();
     for (var j = 1; j < er.length; j++) {
+      if (isTestEnrollment_(er[j][1])) continue;
       var ts = new Date(er[j][0]);
       var dslug = String(er[j][5] || "unknown");
       var ins = String(er[j][6] || "unknown");
@@ -938,7 +947,7 @@ function computeEnrollMetrics() {
     ga4: ga4,
     funnel: { pilot_sessions: hasSessions ? ga4.total_sessions : null, cta_views: views, cta_clicks: clicks, intake_starts: starts, intake_completes: it.total, paid_pref: it.paid_pref, checkout_started: it.checkout.started, checkout_completed: it.checkout.completed },
     thresholds: thresholds,
-    note: "Aggregate counts only. Sessions from GA4 (since " + TEST_START + ", pilot pages); funnel top from EventLog beacons.",
+    note: "Intakes exclude confirmed tests. Anonymous events may include tests. Sessions from GA4 (since " + TEST_START + ", pilot pages); funnel top from EventLog beacons.",
   };
 }
 
