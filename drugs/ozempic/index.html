@@ -38,16 +38,16 @@
        crossorigin="anonymous"></script>
   <!-- End Google AdSense -->
   <meta charset="utf-8" />
-  <title>Ozempic Savings Card 2026: Pay as Low as $25/Month | SaveRx.ai</title>
+  <title>Ozempic Savings Card Eligibility &amp; Payment Options | SaveRx.ai</title>
   <!-- Open Graph (neutral; will be updated by JS) -->
-  <meta property="og:title" content="Ozempic Savings Card & Copay Assistance | SaveRx.ai" />
-  <meta property="og:description" content="Find official manufacturer savings for Ozempic. Access copay cards, patient assistance, and lower your out-of-pocket costs." />
+  <meta property="og:title" content="Ozempic Savings Card Eligibility &amp; Payment Options | SaveRx.ai" />
+  <meta property="og:description" content="Find the Ozempic manufacturer savings program, check coverage requirements and compare possible costs with and without insurance." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="SaveRx.ai" />
   <meta property="og:url" content="https://saverx.ai/drugs/ozempic/" />
   <link rel="canonical" href="https://saverx.ai/drugs/ozempic/" />
   <!-- SEO basics -->
-  <meta name="description" content="Get the official Ozempic savings card and pay as little as $25/month. Find manufacturer copay assistance, patient support programs, and GLP-1 prescription savings tips." />
+  <meta name="description" content="Find the Ozempic manufacturer savings program, check coverage requirements and compare possible costs with and without insurance." />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <meta name="theme-color" content="#1d4ed8" />
@@ -315,7 +315,7 @@
  <header class="drug-intro"><div><p class="drug-eyebrow">KNOW YOUR MEDICATION</p><h1><span data-bind="brand">Ozempic</span></h1><p class="drug-identity" data-drug-identity>Prescription medication</p><p class="drug-category-link">Part of <a href="/categories/weight-loss/">Weight Loss &amp; GLP-1</a> — see all 8 medications</p><div id="rx-about" class="drug-hero-overview"><p id="rx-about-desc">Check the generic name and medication overview with your prescription. Ask your pharmacist if you are unsure which medication you have.</p><div class="drug-about-tags"><span id="rx-about-class" hidden></span><span id="rx-about-indication" hidden></span></div><a class="drug-text-link" data-drug-about-link href="#medication-details">Drug & safety information ↗</a></div></div><div class="drug-paper-art" aria-hidden="true"><div class="drug-paper-circle"></div><div class="drug-paper"><small>THE SAVERX FIELD NOTES</small><span>A little less<br>out of pocket.</span><b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" style="vertical-align:-.125em"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></b></div><i><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false" style="vertical-align:-.125em"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg></i><p>Let’s make the fine print feel smaller.</p></div></header>
  <nav class="drug-jump" aria-label="On this page"><a href="#payment-options">Ways to pay</a><a href="#enroll-help">Enrollment help</a><a href="#pharmacy-prices">Pharmacy prices</a><a href="#medication-details">Drug details</a></nav>
  <section id="payment-options" class="drug-section drug-payment-summary" aria-labelledby="payment-summary-title">
-<h2 id="payment-summary-title">What will I pay?</h2><p class="drug-summary-intro">Your starting point, at a glance. Open a row for eligibility and next steps.</p>
+<h2 id="payment-summary-title">What will I pay?</h2><p class="drug-summary-intro">Open a row to check eligibility or read the <a href="/drugs/ozempic-savings-guide.html">How to apply for an Ozempic savings card</a>.</p>
 <div class="drug-summary-rows">
 <details class="drug-summary-row" data-payment-row="private"><summary><span class="drug-summary-left"><strong>Private insurance</strong><span>Employer or marketplace plan</span><small>Manufacturer co-pay card · eligibility and limits apply</small></span><span class="drug-summary-right"><span class="drug-row-price"><span data-drug-price-prefix hidden>As little as </span><span data-drug-copay>Check current offer</span></span><small data-drug-supply>Confirm the eligible supply</small></span><span class="drug-summary-chevron" aria-hidden="true">⌄</span></summary><div class="drug-summary-body"><p data-drug-eligibility>A manufacturer card may reduce your share of an insured prescription. Check the program’s coverage requirements, eligibility, benefit limits, and expiration.</p><a class="drug-button" data-program-link="copay" href="#program-sources" aria-disabled="true">Review official program ↗</a><p class="drug-small" data-drug-price-source>Confirm current price and terms on the official program website.</p></div></details>
 <details class="drug-summary-row" data-payment-row="government"><summary><span class="drug-summary-left"><strong>Government insurance</strong><span>Medicare, Medicaid, CHIP, TRICARE</span><small>Commercial co-pay card excluded; other support may apply</small></span><span class="drug-summary-right"><span class="drug-row-status">Plan-dependent</span></span><span class="drug-summary-chevron" aria-hidden="true">⌄</span></summary><div class="drug-summary-body"><p>Your plan determines your covered price. Commercial manufacturer co-pay cards generally exclude government coverage. Separate assistance and cash-pay routes have their own criteria.</p><div class="drug-summary-links"><a class="drug-text-link" href="https://www.ssa.gov/medicare/part-d-extra-help" target="_blank" rel="noopener">Check Medicare Extra Help ↗</a><a class="drug-text-link" data-government-assistance-link href="https://www.needymeds.org/" target="_blank" rel="noopener">Explore assistance resources ↗</a><a class="drug-text-link" href="#pharmacy-prices">Compare cash-pay alternatives ↓</a></div><p class="drug-small">For Medicaid or other government plans, ask your plan about your prescription benefits and support options.</p></div></details>
@@ -576,34 +576,13 @@
         });
       }
 
+      // Keep the authored title, description and canonical URL stable across referral links.
       function updateHeadTags(model){
-        const brand = model.brand || "Drug";
-        document.title = `${brand} Savings | SaveRx.ai`;
-
-        const url = location.href.replace(/\/+$/, "/");
-        const linkCanon = document.querySelector('link[rel="canonical"]');
-        if (linkCanon) linkCanon.setAttribute("href", url);
-
-        const set = (sel, val) => {
-          const el = document.querySelector(sel);
-          if (el && val) el.setAttribute("content", val);
-        };
-        set('meta[property="og:title"]', `${brand} Savings | SaveRx.ai`);
-        set('meta[property="og:description"]', "Official savings link, potential copay, and simple guidance.");
-        set('meta[property="og:url"]', url);
-
-        const descEl = document.querySelector('meta[name="description"]');
-        if (descEl) {
-          const b = model.brand || "your medication";
-          const gen = model.generic ? ` (${model.generic})` : "";
-          const desc = `Find official ${b}${gen} copay support and lower your out-of-pocket. SaveRx.ai links you to the manufacturer’s program.`;
-          descEl.setAttribute("content", desc);
-        }
-
         const ogImage = (model.hero_landscape && model.hero_landscape.startsWith("http"))
           ? model.hero_landscape
           : (model.hero_landscape || "/assets/img/og-image.png");
-        set('meta[property="og:image"]', ogImage);
+        const image = document.querySelector('meta[property="og:image"]');
+        if (image) image.setAttribute('content', ogImage);
       }
 
       function openModal(){

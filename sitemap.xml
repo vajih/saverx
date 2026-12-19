@@ -3,7 +3,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://saverx.ai/</loc>
-    <lastmod>2026-01-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -18,7 +18,7 @@
   </url>
   <url>
     <loc>https://saverx.ai/drugs/</loc>
-    <lastmod>2026-01-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
@@ -863,7 +863,7 @@
   </url>
   <url>
     <loc>https://saverx.ai/drugs/mounjaro/</loc>
-    <lastmod>2026-01-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -1358,7 +1358,7 @@
   </url>
   <url>
     <loc>https://saverx.ai/drugs/ozempic/</loc>
-    <lastmod>2026-01-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -1478,7 +1478,7 @@
   </url>
   <url>
     <loc>https://saverx.ai/drugs/repatha/</loc>
-    <lastmod>2026-01-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -1973,7 +1973,7 @@
   </url>
   <url>
     <loc>https://saverx.ai/drugs/wegovy/</loc>
-    <lastmod>2026-01-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -2098,7 +2098,7 @@
   </url>
   <url>
     <loc>https://saverx.ai/drugs/zepbound/</loc>
-    <lastmod>2026-01-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -2120,31 +2120,32 @@
   <url><loc>https://saverx.ai/experts/</loc><priority>0.7</priority></url>
   <url>
     <loc>https://saverx.ai/drugs/ozempic-savings-guide.html</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://saverx.ai/drugs/zepbound-savings-card.html</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://saverx.ai/drugs/repatha-copay-card.html</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://saverx.ai/drugs/mounjaro-coupon.html</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://saverx.ai/drugs/wegovy-cost-without-insurance.html</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://saverx.ai/learn/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://saverx.ai/learn/how-copay-cards-work</loc>
