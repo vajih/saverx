@@ -110,18 +110,18 @@ function applyMergeTags(html, drug, toEmail) {
   return html;
 }
 
-function isUnsubscribed(email) {
+function isUnsubscribed(email, suppressOnError) {
   try {
     var ss = SpreadsheetApp.openById(SHEET_ID);
     var sheet = ss.getSheetByName(UNSUB_SHEET);
     if (!sheet) return false;
     var data = sheet.getDataRange().getValues();
     for (var i = 1; i < data.length; i++) {
-      if (data[i][0] === email) return true;
+      if (String(data[i][0]).trim().toLowerCase() === email) return true;
     }
     return false;
   } catch (e) {
-    return false;
+    return !!suppressOnError;
   }
 }
 
@@ -571,7 +571,7 @@ function handleEnrollIntake(p) {
       var sheet = ss.getSheetByName(ENROLL_SHEET);
       if (!sheet) {
         sheet = ss.insertSheet(ENROLL_SHEET);
-        sheet.appendRow(ENROLL_HEADERS);
+        sheet.appendRow(ENROLL_HEADERS.concat(["follow_up_status"]));
         sheet.setFrozenRows(1);
       }
 
@@ -611,13 +611,18 @@ function handleEnrollIntake(p) {
           (p.utm_campaign || "").trim(),
           (p.useragent || "").trim(),
         ]);
+        SpreadsheetApp.flush();
       }
     } catch (err) {
       sheetErr = err.toString();
       Logger.log("EnrollIntake sheet error: " + sheetErr);
     }
 
-    if (!isUpdate && !isUnsubscribed(email)) {
+    if (sheetErr) {
+      return ContentService.createTextOutput(JSON.stringify({ status: "error", emailSent: false }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (!isUpdate && p.consent_contact === "yes" && !isTestEnrollment_(intakeId) && !isUnsubscribed(email, true)) {
       emailResult = sendEnrollConfirmation(email, (p.drug || "your medication").trim());
     }
 
@@ -652,14 +657,14 @@ function sendEnrollConfirmation(toEmail, drug) {
       payload: JSON.stringify({
         from: FROM_EMAIL,
         to: [toEmail],
-        subject: "We got your request - your " + drug + " enrollment help | SaveRx.ai",
+        subject: "We received your enrollment help request | SaveRx.ai",
         html: html,
       }),
       muteHttpExceptions: true,
     });
     var code = res.getResponseCode();
-    if (code === 200 || code === 201) { Logger.log("EnrollConfirm: OK -> " + toEmail); return true; }
-    Logger.log("EnrollConfirm: Error " + code + " -- " + res.getContentText());
+    if (code === 200 || code === 201) { Logger.log("EnrollConfirm: OK"); return true; }
+    Logger.log("EnrollConfirm: Error " + code);
     return false;
   } catch (e) {
     Logger.log("EnrollConfirm: Exception -- " + e.toString());
@@ -951,6 +956,43 @@ function computeEnrollMetrics() {
   };
 }
 
+// Private daily report only. Never expose follow-up state via the public metrics route.
+function guidedFollowUp_(ss) {
+  var sheet = ss.getSheetByName(ENROLL_SHEET);
+  var summary = { pending: 0, verified: 0, needsSetup: false };
+  if (!sheet) return summary;
+  var rows = sheet.getDataRange().getValues();
+  var column = rows[0].indexOf("follow_up_status");
+  summary.needsSetup = column < 0;
+  var unsub = ss.getSheetByName(UNSUB_SHEET);
+  var blocked = new Set(unsub ? unsub.getDataRange().getValues().slice(1).map(function (r) {
+    return String(r[0]).trim().toLowerCase();
+  }) : []);
+  rows.slice(1).forEach(function (r) {
+    if (r[10] !== "paid_999" && r[10] !== "paid_1999") return;
+    if (!r[1] || isTestEnrollment_(r[1])) return;
+    var status = column < 0 ? "" : String(r[column] || "").trim().toLowerCase();
+    // Only an operator can mark a verified receipt. Ignore browser checkout claims.
+    if (status === "verified") summary.verified++;
+    var email = String(r[2]).trim().toLowerCase();
+    if (r[12] === "yes" && email.includes("@") && !blocked.has(email) &&
+        (!status || status === "new")) summary.pending++;
+  });
+  return summary;
+}
+
+function guidedReportLine_() {
+  try {
+    var q = guidedFollowUp_(SpreadsheetApp.openById(SHEET_ID));
+    return "<p><b>Guided help</b> · " + q.pending + " awaiting review · " +
+      q.verified + " verified payments (all time). " +
+      (q.needsSetup ? "Add follow_up_status in EnrollmentInterest and reconcile prior replies before contacting anyone." :
+       "Check prior replies and consent in EnrollmentInterest before responding.") + "</p>";
+  } catch (err) {
+    return "<p>Guided help counts unavailable. Review EnrollmentInterest manually.</p>";
+  }
+}
+
 /**
  * Daily scorecard email → REPORT_RECIPIENTS Script Property
  * (comma-separated, e.g. "vajihkhan@gmail.com,asma@example.com"),
@@ -985,6 +1027,7 @@ function dailyEnrollmentReport() {
       "<h2 style='margin:16px 0 4px;'>SaveRx demand test — daily scorecard</h2>" +
       "<p style='color:#64748b;margin:0 0 16px;'>" + new Date().toDateString() + " · last 24h: " +
       (m.events.last24.assist_cta_click || 0) + " CTA clicks · " + m.intakes.last24 + " intakes</p>" +
+      guidedReportLine_() +
       "<p style='font-size:15px;margin:0 0 6px;'><b>Funnel (all-time):</b> " +
       (f.pilot_sessions !== null ? f.pilot_sessions + " pilot sessions (GA4) → " : "") +
       f.cta_views + " card views → " + f.cta_clicks + " clicks → " + f.intake_starts + " intake starts → " +
