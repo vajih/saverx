@@ -104,7 +104,7 @@
     } catch (error) { return Promise.reject(error); }
   }
 
-  var ORDER = ["insurance", "difficulty", "preference", "contact", "checkout", "done"];
+  var ORDER = ["insurance", "preference", "contact", "checkout", "done"];
   var current = "insurance";
   var busy = false;
   var items = [];
@@ -114,13 +114,13 @@
   function show(id, focus) {
     $$("[data-step]").forEach(function(el){el.hidden=el.getAttribute("data-step")!==id;});
     current=id;
-    var idx=ORDER.indexOf(id),stage=idx<2?0:idx===2?1:2;
+    var idx=ORDER.indexOf(id),stage=Math.min(idx,2);
     $$("[data-stage]").forEach(function(el,i){
       el.removeAttribute("aria-current");
       if(i===stage)el.setAttribute("aria-current","step");
       el.classList.toggle("completed",i<stage);
     });
-    var pct=[10,30,55,80,100,100][idx];
+    var pct=[20,55,85,100,100][idx];
     $("#progressBar").style.width=pct+"%";
     $(".progress").setAttribute("aria-valuenow",String(pct));
     if(id==="preference") {
@@ -131,16 +131,16 @@
       $("#recapDrug").textContent=state.drug_brand+" · "+insuranceLabels[state.insurance_category];
       $("#recapService").textContent=labels[state.service_preference];
       $("#contactIntro").textContent=isPaid()?"A guide will review your request and follow up by email, usually within 1 business day.":"Get a confirmation by email and start with your free steps on the next screen.";
-      $("#submitIntake").textContent=isPaid()?"Request email follow-up →":"Get my free next steps →";
+      $("#submitIntake").textContent=isPaid()?(checkoutLink()?"Submit request and see payment options →":"Request email follow-up →"):"Get my free next steps →";
       $("#submitNote").textContent = !isPaid() ? "Free to use. No payment details needed."
-        : STRIPE_LINKS[state.service_preference] ? "You can review checkout after submitting. This request does not charge you."
+        : checkoutLink() ? "You can review checkout after submitting. This request does not charge you."
         : "No charge today. We’ll email availability and payment details before you decide.";
     }
     if(id==="done") {
       $("#doneMessage").textContent=isPaid()?"Your request is on its way. A guide will follow up by email, usually within 1 business day. If you don’t hear from us, contact help@saverx.ai.":"Your free starting steps are below. Look out for a confirmation email, and check spam if it doesn’t arrive.";
       var gov=state.insurance_category==="medicare"||state.insurance_category==="medicaid";
       $("#checklistRoute").textContent=gov?"Explore patient assistance programs and ask your plan about cost support. Medicare users can also check Extra Help eligibility. Manufacturer copay cards generally exclude government coverage.":state.insurance_category==="uninsured"?"Check whether the manufacturer offers an income-based patient assistance program. Compare cash prices if assistance isn’t available.":state.insurance_category==="unsure"?"Check your insurance card or contact your plan to confirm your coverage type before choosing a program.":"Review the manufacturer’s copay program rules, including insurance coverage requirements, savings limits, and excluded plans.";
-      $("#checklistRx").textContent=state.prescription_status==="yes"?"Keep your prescription and coverage details ready. Submit only on the official program website; you complete your own eligibility attestations.":"Talk with your prescriber about a valid prescription before applying for medication assistance. SaveRx does not prescribe or dispense medication.";
+      $("#checklistRx").textContent=!state.prescription_status?"Check what the program requires before you apply.":state.prescription_status==="yes"?"Keep your prescription and coverage details ready. Submit only on the official program website; you complete your own eligibility attestations.":"Talk with your prescriber about a valid prescription before applying for medication assistance. SaveRx does not prescribe or dispense medication.";
       $("#doneOfficialLink").href=items.some(function(i){return i.slug===state.drug_slug;})?"/drugs/"+state.drug_slug+"/":"/drugs/";
     }
     if(focus!==false){
@@ -186,14 +186,9 @@
       if(!v)return error("#drugMsg","Add your medication name to continue.","#drugInput");
       $("#drugMsg").textContent="";
       if(!state.insurance_category)return error("#situationMsg","Choose your insurance type, or select ‘I’m not sure’.",'[data-group="insurance"] .opt');
-      if(!state.prescription_status)return error("#situationMsg","Choose your prescription status to continue.",'[data-group="prescription"] .opt');
       var m=items.filter(function(i){return(i.brand||i.name).toLowerCase()===v.toLowerCase();})[0];
       state.drug_brand=v;state.drug_slug=m?m.slug:"";
-      updateDrugLabels();$("#situationMsg").textContent="";stepComplete("insurance");stepComplete("prescription");show("difficulty");
-    });
-    $("#difficultyContinue").addEventListener("click",function(){
-      if(!state.primary_difficulty)return error("#difficultyMsg","Choose the closest match to continue.",'[data-group="difficulty"] .opt');
-      $("#difficultyMsg").textContent="";stepComplete("difficulty");show("preference");
+      updateDrugLabels();$("#situationMsg").textContent="";stepComplete("insurance");show("preference");
     });
     $("#preferenceContinue").addEventListener("click",function(){
       if(!state.service_preference)return error("#preferenceMsg","Choose the help you’d like. There’s a free option, too.",'[data-group="preference"] .opt');
@@ -207,6 +202,8 @@
       var email=$("#emailInput").value.trim();
       if(!$("#emailInput").checkValidity()||!/^\S+@\S+\.\S+$/.test(email))return error("#contactMsg","Add a valid email so we can send your next steps.","#emailInput");
       if(!$("#consentCheck").checked)return error("#contactMsg","Please agree to email contact before we send your request.","#consentCheck");
+      if(state.prescription_status)stepComplete("prescription");
+      if(state.primary_difficulty)stepComplete("difficulty");
       state.email=email;state.phone=$("#phoneInput").value.trim();state.consent_contact=true;state.consent_sms=!!(state.phone&&$("#smsConsent").checked);state.difficulty_text=$("#difficultyText").value.trim().slice(0,500);
       busy=true;$("#submitIntake").disabled=true;$("#contactMsg").textContent="Sending your request…";
       postIntake().then(function(){
@@ -214,7 +211,7 @@
         if (isPaid()) {
           setupCheckout();
           show("checkout");
-          track(STRIPE_LINKS[state.service_preference] ? "checkout_offered" : "reservation_requested",
+          track(checkoutLink() ? "checkout_offered" : "reservation_requested",
             {tier: state.service_preference});
         } else show("done");
       }).catch(function(){error("#contactMsg","We couldn’t send your request. Please try again, or email help@saverx.ai.");}).finally(function(){busy=false;$("#submitIntake").disabled=false;});
@@ -223,20 +220,27 @@
     $$("[data-edit]").forEach(function(b){b.addEventListener("click",function(){show(b.getAttribute("data-edit"));});});
     $("#reserveContinue").addEventListener("click",function(){show("done");});
     $("#checkoutBtn").addEventListener("click",function(){
-      var link=STRIPE_LINKS[state.service_preference];if(!link)return;
+      var link=checkoutLink();if(!link)return;
       state.checkout_result="started";track("checkout_started",{tier:state.service_preference,drug_slug:state.drug_slug||"none"});beacon("checkout_started",state.service_preference);postIntake().catch(function(){});
-      window.open(link+(link.indexOf("?")===-1?"?":"&")+"client_reference_id="+encodeURIComponent(state.intake_id),"_blank","noopener");
+      window.open(link+"?client_reference_id="+encodeURIComponent(state.intake_id),"_blank","noopener,noreferrer");
     });
     $("#checkoutSkip").addEventListener("click",function(e){e.preventDefault();state.checkout_result="abandoned";postIntake().catch(function(){});show("done");});
     show("insurance",false);
     if(qs.get("checkout")==="success"){
       // A URL parameter is not proof of payment; Stripe supplies the receipt.
       track("checkout_returned",{tier:qs.get("tier")==="paid_1999"?"paid_1999":"paid_999",drug_slug:state.drug_slug||"none"});
-      show("done",false);$("#doneCheckoutMsg").hidden=false;
+      show("done",false);
+      $("#doneMessage").textContent="Returning from checkout does not confirm payment.";
+      $("#doneCheckoutMsg").hidden=false;
     }
   }
+  function checkoutLink() {
+    var link = STRIPE_LINKS[state.service_preference] || "";
+    // Only accept a public Stripe payment link. Never send form values to Stripe.
+    return /^https:\/\/buy\.stripe\.com\/[a-zA-Z0-9_]+$/.test(link) ? link : "";
+  }
   function setupCheckout(){
-    var link=STRIPE_LINKS[state.service_preference]||"";
+    var link=checkoutLink()||"";
     $("#checkoutPay").hidden=!link;$("#checkoutReserve").hidden=!!link;
     $$("[data-tier-label]").forEach(function(el){el.textContent=labels[state.service_preference];});
   }
