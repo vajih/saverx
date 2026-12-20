@@ -106,6 +106,25 @@ export function d1Store(db) {
       const r = await db.prepare("UPDATE results SET viewed_at=? WHERE id=? AND viewed_at IS NULL").bind(atIso, id).run();
       return r.meta.changes > 0; // true only on the first view
     },
+    // Avoid assigning a reply to the wrong medicine. Only one distinct, active,
+    // delivered result may match. Never save inbound free text.
+    async recordSmsOutcome(phoneHash, outcome, now) {
+      return db.prepare(`
+        WITH candidates AS (
+          SELECT DISTINCT r.id FROM results r
+          JOIN requests q ON q.id=r.request_id
+          JOIN messages m ON m.result_id=r.id AND m.request_id=q.id
+          JOIN consents c ON c.request_id=q.id AND c.type='transactional'
+          WHERE q.phone_hmac=? AND q.verified_at IS NOT NULL
+            AND c.confirmed_at IS NOT NULL AND c.withdrawn_at IS NULL
+            AND r.expires_at>? AND m.status='delivered'
+            AND NOT EXISTS (SELECT 1 FROM suppression WHERE phone_hmac=q.phone_hmac)
+        )
+        UPDATE results SET outcome=?, outcome_at=?
+        WHERE id IN (SELECT id FROM candidates) AND (SELECT count(*) FROM candidates)=1
+          AND outcome IS NULL RETURNING id
+      `).bind(phoneHash, now, outcome, now).first();
+    },
     async setOutcome(id, outcome, atIso) {
       await db.prepare("UPDATE results SET outcome=?, outcome_at=? WHERE id=?").bind(outcome, atIso, id).run();
     },

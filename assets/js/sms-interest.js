@@ -3,7 +3,7 @@
  * Shown only when data/savings-watch.json has { interest: true } AND live is not true
  * (once Savings Watch is live, its own card replaces this).
  *
- * Flow: enter mobile number -> consent is the button tap, with the full disclosure printed directly beneath it
+ * Flow: enter mobile number -> check the opt-in box -> submit and wait for storage confirmation
  *       (the exact text on screen is saved with the row as the consent record) -> thanks.
  *       Fallback: "Prefer email instead?" -> the existing consented email list, source tagged.
  * A slim dismissible bar appears after ~12s or ~40% scroll if the card isn't in view (never a full-screen popup).
@@ -191,7 +191,7 @@
           if (main) main.hidden = true;
           if (thanks) thanks.hidden = false;
           flash("✓ You’re on the list for " + (arrived.name || brand) + " text alerts. Your savings options are below.");
-          if (arrived.ev) track("sms_waitlist_signup", { drug_slug: slug, variant: "home" });   // the homepage hands the conversion event to this page
+          if (arrived.ev) track("sms_waitlist_signup", { drug_slug: slug, variant: arrived.variant === "content" ? "content" : "home" });   // the homepage hands the conversion event to this page
         }
       }
 
@@ -216,7 +216,19 @@
         if (phoneIn && phoneIn.addEventListener) phoneIn.addEventListener("input", function () {
           var f = formatAsTyped(phoneIn.value); if (f !== phoneIn.value) phoneIn.value = f;
         });
-        form.addEventListener("submit", function (e) {
+        var busy = false, submitButton = form.querySelector("[data-si-btn]");
+        form.method = "post";
+        form.action = "/api/text-waitlist";
+        var permission = document.createElement("input");
+        permission.type = "checkbox";
+        permission.required = true;
+        var optLabel = document.createElement("label");
+        optLabel.className = "si-consent-row";
+        optLabel.appendChild(permission);
+        optLabel.appendChild(document.createTextNode("Yes, add me to the free text alert waitlist. I agree to the recurring texts described below."));
+        form.insertBefore(optLabel, submitButton);
+        form.addEventListener("submit", async function (e) {
+          if (busy || done) { e.preventDefault(); return; }
           e.preventDefault();
           var hp = form.querySelector("input[name=website]"), msg = form.querySelector("[data-si-msg]");
           if (hp && hp.value) return;                                         // honeypot: bots get nothing
@@ -236,14 +248,40 @@
           var attr = attribution();
           var consentEl = form.querySelector("[data-si-consent]");
           var consentText = consentEl ? String(consentEl.textContent || "").replace(/\s+/g, " ").trim() : "";   // exactly what was on screen
-          post({
-            form_type: "text_waitlist", phone: phone, drug: drugText, drug_slug: drugSlug, variant: vr,
-            consent_version: consentVersion, consent_text: consentText,
+          if (!permission.checked || !consentText) {
+            if (msg) msg.textContent = "Please confirm you want to join the text alert waitlist.";
+            permission.focus();
+            return;
+          }
+          busy = true;
+          if (msg) msg.textContent = "Saving your request…";
+          var controls = Array.prototype.slice.call(b.querySelectorAll("button:not(:disabled),input:not(:disabled)"));
+          controls.forEach(function (c) { c.disabled = true; });
+          track("sms_waitlist_attempt", {variant: vr});
+          try {
+            var response = await fetch("/api/text-waitlist", {
+              signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(18000) : undefined,
+              method: "POST", credentials:"omit", referrerPolicy:"strict-origin",
+              headers: {"Content-Type":"application/x-www-form-urlencoded"},
+              body: new URLSearchParams({
+            opt_in:"yes", form_type: "text_waitlist", phone: phone, drug: drugText, drug_slug: drugSlug, variant: vr,
+            consent_version: consentVersion+"-check1", consent_text: optLabel.textContent.trim()+" "+consentText,
             source_page: (window.location && window.location.pathname) || "",
             utm_source: attr.utm_source || "", utm_medium: attr.utm_medium || "", utm_campaign: attr.utm_campaign || "",
-            utm_content: attr.utm_content || "", utm_term: attr.utm_term || "",
-            useragent: navigator.userAgent || ""
-          });
+            utm_content: attr.utm_content || "", utm_term: attr.utm_term || ""
+              }).toString()
+            });
+            if (!response.ok || (await response.json()).saved !== true) throw new Error("Unconfirmed");
+          } catch (_) {
+            track("sms_waitlist_unconfirmed", {variant: vr});
+            if (msg) msg.textContent = "We couldn’t confirm your signup. Please check your details and try again. You can still browse savings without signing up.";
+            return;
+          } finally {
+            busy = false;
+            controls.forEach(function (c) { c.disabled = false; });
+          }
+          if (msg) msg.textContent = "";
+          phoneIn.value = "";
           var redirecting = isHome && hit && hit.url;
           if (!redirecting) track("sms_waitlist_signup", { drug_slug: evSlug, variant: vr });   // categorical only, never the number
           // (when redirecting, the destination drug page sends this event: see the arrival block, so it is not lost on unload)
@@ -252,7 +290,7 @@
           if (isHome) {
             Array.prototype.forEach.call(b.querySelectorAll("[data-si-brand]"), function (el) { el.textContent = drugText; });
             if (hit && hit.url) {                                              // listed drug: straight to its page, no separate confirmation step
-              try { window.sessionStorage.setItem(DONE_KEY, JSON.stringify({ slug: hit.slug, name: hit.name, t: Date.now(), ev: 1 })); } catch (_) {}
+              try { window.sessionStorage.setItem(DONE_KEY, JSON.stringify({ slug: hit.slug, name: hit.name, t: Date.now(), ev: 1, variant: vr })); } catch (_) {}
               var go = function () { try { window.location.assign(hit.url); } catch (_) {} };
               if (typeof setTimeout === "function") setTimeout(go, 250); else go();   // brief delay so the beacon request is queued first
             }

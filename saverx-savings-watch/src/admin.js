@@ -91,7 +91,7 @@ async function send(ctx, request, req) {
   const token = randomToken();
   const link = `${ctx.baseUrl}/r/${token}`;
   // No medication name or health information in the SMS body.
-  const body = `SaveRx: Your savings info is ready: ${link} (expires in ${LINK_DAYS} days). Reply STOP to opt out, HELP for help.`;
+  const body = `SaveRx: Savings link (${LINK_DAYS} days) ${link} Reply SAVED or ISSUE. STOP to opt out, HELP for help.`;
   const msgId = ctx.id();
   await store.createMessage({ id: msgId, request_id: req.id, result_id: result.id, status: "sending", created_at: ctx.iso() });
   const sent = await twilio.sendMessage(req.phone_e164, body);

@@ -114,3 +114,30 @@ test("unknown message SID is acknowledged without error", async () => {
   const res = await hook(t, "/api/twilio/status", { MessageSid: "SMnope", MessageStatus: "delivered" });
   assert.equal(res.status, 200);
 });
+
+test("outcomes need one delivered result and a valid signature, count only once",async()=>{
+  const t=setup();
+  const {sid}=await sentMessage(t);
+  await inbound(t,"SAVED");
+  assert.equal(t.q("SELECT outcome FROM results")[0].outcome,null);
+  await hook(t,"/api/twilio/status",{MessageSid:sid,MessageStatus:"delivered"});
+  assert.equal((await inbound(t,"ISSUE",{sign:false})).status,403);
+  const reply=await (await inbound(t," issue ")).text();
+  assert.match(reply,/copay-card-not-working/);
+  assert.doesNotMatch(reply,/repatha|415555/i);
+  assert.doesNotMatch(await (await inbound(t,"SAVED")).text(),/<Message>/);
+  assert.equal(t.q("SELECT outcome FROM results")[0].outcome,"need_help");
+  assert.equal(t.q("SELECT count FROM events WHERE name='sms_outcome_need_help'")[0].count,1);
+});
+test("a stopped number cannot post feedback",async()=>{
+  const t=setup();const {sid}=await sentMessage(t);
+  await hook(t,"/api/twilio/status",{MessageSid:sid,MessageStatus:"delivered"});
+  await inbound(t,"STOP");await inbound(t,"SAVED");
+  assert.equal(t.q("SELECT outcome FROM results")[0].outcome,null);
+});
+test("SAVED is recorded for a single verified delivered request",async()=>{
+  const t=setup();const {sid}=await sentMessage(t);
+  await hook(t,"/api/twilio/status",{MessageSid:sid,MessageStatus:"delivered"});
+  assert.match(await (await inbound(t,"SAVED")).text(),/Thanks/);
+  assert.equal(t.q("SELECT outcome FROM results")[0].outcome,"worked");
+});

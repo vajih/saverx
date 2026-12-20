@@ -82,6 +82,36 @@ test('waitlist metrics: no tab yet means zeros, never a crash; output is aggrega
 });
 
 // ---- doPost -> handleTextWaitlist
+import relay from '../api/text-waitlist.js';
+test('waitlist relay requires consent and a sheet receipt, and conceals duplicate status', async t=>{
+  const rows=[WL_HEAD];
+  const headers={origin:'https://saverx.ai','content-type':'application/x-www-form-urlencoded'};
+  const disclosure=fs.readFileSync('index.html','utf8').match(/data-si-consent>(.*?)<\/p>/)[1].replace(/<[^>]+>/g,'');
+  const body={...GOOD,form_type:'text_waitlist',phone:'+18324567788',opt_in:'yes',variant:'home',
+    consent_version:'2026-11-21-home-v1-check1',consent_text:'Yes, add me to the free text alert waitlist. I agree to the recurring texts described below. '+disclosure};
+  const submit=(change={},h=headers)=>relay({method:'POST',headers:h,body:{...body,...change}},{
+    setHeader(k,v){assert.equal(v,'no-store')},status(code){return {json:data=>({code,...data})}}
+  });
+  const upstream=t.mock.method(globalThis,'fetch',async (_,options)=>{
+    const fields=Object.fromEntries(options.body);
+    assert.equal(fields.useragent,undefined);
+    const result=post(rows,fields);
+    return {ok:true,json:async()=>JSON.parse(result.out)};
+  });
+  assert.equal((await submit({opt_in:''})).code,400);
+  assert.equal((await submit({drug:'=1+1'})).code,400);
+  assert.equal((await submit({}, {...headers,origin:'https://other.invalid'})).code,403);
+  assert.equal(upstream.mock.callCount(),0);
+  for(let i=0;i<2;i++) assert.deepEqual(await submit(),{code:200,saved:true});
+  assert.equal(rows.length,2);
+  assert.equal(rows[1][6],body.consent_text);
+  for(const reply of [{status:'ok'},{status:'ok',duplicate:false,sheetError:'failed'},null]){
+    upstream.mock.mockImplementation(async()=>({ok:true,json:async()=>reply}));
+    assert.deepEqual(await submit(),{code:502,saved:false});
+  }
+  upstream.mock.mockImplementation(async()=>{throw new Error('timeout')});
+  assert.deepEqual(await submit(),{code:502,saved:false});
+});
 function post(waitlistRows,p){
   const ctx=loadGs({eventLog:[header],leads:[LEADS[0]],waitlist:waitlistRows});
   const out=ctx.doPost({parameter:{form_type:'text_waitlist',...p}});return {ctx,out:out.t};
