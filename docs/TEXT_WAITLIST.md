@@ -23,3 +23,17 @@ Not included on purpose: about, contact, experts, privacy, terms, get-help, savi
 ## Add or change pages
 Re-run the injector (idempotent): `node scripts/_add-sms-band.mjs`. To add a page type, add it to `targetPages()` in `scripts/_add-sms-band.mjs`
 and give `chipsFor()` a rule if it should have page-specific quick-pick chips. Tests: `test/sms-band.test.mjs`, `test/sms-interest.test.mjs`.
+
+## Deployment and receipts (December 2026)
+
+GitHub Pages publishes the static client at saverx.ai and excludes api/ via _config.yml.
+The SaveRx Vercel project serves https://saverx.vercel.app/api/text-waitlist.
+A GET returns only a service identifier. It does not verify database writes.
+The browser posts URL-encoded forms directly to that endpoint with credentials omitted.
+Production permits the saverx.ai and www.saverx.ai origins. Previews reject writes.
+The relay forwards allowlisted fields to the existing Apps Script. A phone
+receipt requires status ok, null sheetError and a boolean duplicate flag.
+Email interest requires its own consent and the email receipt shape.
+Saved means the database acknowledged the request. Delivery and ownership
+verification remain separate. Use the sheet's distinct numbers for acquisition,
+as repeat requests may return the same successful receipt.

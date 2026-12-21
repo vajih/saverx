@@ -44,7 +44,7 @@ test('switch file: waitlist ON (interest) while Savings Watch stays OFF (live); 
 });
 
 const CONSENT='By tapping “Get text alerts,” you agree to receive recurring automated text messages from SaveRx.ai about Repatha savings programs. Reply STOP to cancel.';
-function harness({cfg,fail=false,storedVariant=null,random=0.1,beacon=true,store:prior=null,sstore:sprior=null,search='',inView=false,home=false,guideName='',noJump=false,footerTop=null,surface=''}={}){
+function harness({opted=true,saved=true,cfg,fail=false,storedVariant=null,random=0.1,beacon=true,store:prior=null,sstore:sprior=null,search='',inView=false,home=false,guideName='',noJump=false,footerTop=null,surface=''}={}){
   const intervals=[],cleared=[],events=[],images=[],sent=[],timers=[],assigned=[],appended=[],store=prior||{},sstore=sprior||{},wl={};if(storedVariant)store.sr_si_v=storedVariant;
   const el=(a={})=>({children:[],appendChild(c){this.children.push(c);},attrs:{...a},hidden:false,style:{},value:'',checked:false,textContent:'',listeners:{},focus(){this.focused=true;},getAttribute(n){return this.attrs[n]??null;},setAttribute(n,v){this.attrs[n]=v;},removeAttribute(n){delete this.attrs[n];},addEventListener(n,f){this.listeners[n]=f;}});
   const block=el(home?{'data-sw-drug':'home','data-launch':'pending','data-si-home':'','data-si-consent-version':'2026-11-21-home-v1',...(surface?{'data-si-surface':surface}:{})}:{'data-sw-drug':'repatha','data-launch':'pending',...(guideName?{'data-si-name':guideName}:{})});block.hidden=true;block.style={display:'none'};
@@ -53,17 +53,17 @@ function harness({cfg,fail=false,storedVariant=null,random=0.1,beacon=true,store
   const form=el(),phone=el(),hp=el(),msg=el(),consentEl=el(),eform=el(),email=el(),consent=el(),ehp=el(),emsg=el();
   consentEl.textContent=CONSENT;thanks.hidden=true;emailBox.hidden=true;bar.hidden=true;emailThanks.hidden=true;
   const drugIn=el(),drugList=el(),chips=[el({'data-si-chip':'Repatha'}),el({'data-si-chip':'Ozempic'})],homeLink=el();homeLink.hidden=true;homeLink.style={display:'none'};drugList.opts=[];drugList.appendChild=o=>drugList.opts.push(o.value);
-  const fq={'input[name=drug]':drugIn,'input[name=phone]':phone,'input[name=website]':hp,'[data-si-msg]':msg,'[data-si-consent]':consentEl};form.querySelector=s=>fq[s]||null;
+  const fq={'input[name=drug]':drugIn,'input[name=phone]':phone,'input[name=website]':hp,'[data-si-msg]':msg,'[data-si-consent]':consentEl};form.querySelector=s=>fq[s]||null;form.insertBefore=label=>{label.children[0].checked=opted;label.textContent=label.children[1].textContent;};
   const eq={'input[type=email]':email,'input[type=checkbox]':consent,'input[name=website]':ehp,'[data-si-email-msg]':emsg};eform.querySelector=s=>eq[s]||null;emailBox.querySelector=s=>s==='input[type=email]'?email:null;
   const map={'[data-si-drug-list]':drugList,'[data-si-headline]':head,'[data-si-main]':main,'[data-si-thanks]':thanks,'[data-si-email]':emailBox,'[data-si-bar]':bar,'[data-si-phone-form]':form,'[data-si-email-toggle]':toggle,'[data-si-email-form]':eform,'[data-si-email-thanks]':emailThanks,'[data-si-bar-go]':go,'[data-si-bar-x]':x};
   block.querySelector=s=>map[s]||null;block.querySelectorAll=s=>s==='[data-si-brand]'?brandEls:s==='[data-si-chip]'?chips:[];
   const inserted=[],jump={parentNode:{insertBefore:(n,ref)=>inserted.push({n,ref})}};
   const footer={getBoundingClientRect:()=>({top:footerTop===null?99999:footerTop})};
-  const doc={querySelector:s=>s==='.drug-jump'&&!noJump?jump:(s==='footer.relief-footer'||s==='footer')&&footerTop!==null?footer:null,createElement:()=>el(),body:{appendChild:n=>appended.push(n)},querySelectorAll:s=>s==='[data-sms-interest]'?[block]:s==='[data-si-home-link]'?[homeLink]:[],getElementById:id=>id==='drug-page-profile'&&!home&&!guideName?{textContent:JSON.stringify({brand:'Repatha'})}:null,referrer:'https://example.test/',documentElement:{scrollHeight:4000}};
+  const doc={querySelector:s=>s==='.drug-jump'&&!noJump?jump:(s==='footer.relief-footer'||s==='footer')&&footerTop!==null?footer:null,createElement:()=>el(),createTextNode:textContent=>({textContent}),body:{appendChild:n=>appended.push(n)},querySelectorAll:s=>s==='[data-sms-interest]'?[block]:s==='[data-si-home-link]'?[homeLink]:[],getElementById:id=>id==='drug-page-profile'&&!home&&!guideName?{textContent:JSON.stringify({brand:'Repatha'})}:null,referrer:'https://example.test/',documentElement:{scrollHeight:4000}};
   const win={gtag:(...a)=>events.push(a),location:{pathname:'/drugs/repatha/',search,assign:u=>assigned.push(u)},innerHeight:800,scrollY:0,addEventListener:(n,f)=>{wl[n]=f;},
     localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v;}},sessionStorage:{getItem:k=>sstore[k]??null,setItem:(k,v)=>{sstore[k]=v;},removeItem:k=>{delete sstore[k];}}};
   const ctx={document:doc,window:win,navigator:{userAgent:'test-agent',...(beacon?{sendBeacon:(u,b)=>{sent.push(b.text);return true;}}:{})},Image:class{set src(v){images.push(v);}},Blob:class{constructor(p){this.text=p.join('');}},URLSearchParams,
-    fetch:async(u,o)=>{if(o&&o.method==='POST'){sent.push(o.body);return {};}if(typeof u==='string'&&u.includes('mode=track')){images.push(u);return {};}if(u==='/data/drugs.json')return {json:async()=>({items:[{name:'Repatha',brand:'Repatha',slug:'repatha',url:'/drugs/repatha/'},{name:'Ozempic',brand:'Ozempic',slug:'ozempic',url:'/drugs/ozempic/'}]})};if(fail)throw new Error('x');return {json:async()=>cfg};},Math:{...Math,random:()=>random},encodeURIComponent,Date,JSON,setTimeout:f=>{timers.push(f);return 1;},setInterval:f=>{intervals.push(f);return intervals.length;},clearInterval:i=>{cleared.push(i);}};
+    fetch:async(u,o)=>{if(o&&o.method==='POST'){sent.push(o.body);return {ok:true,json:async()=>({saved})};}if(typeof u==='string'&&u.includes('mode=track')){images.push(u);return {};}if(u==='/data/drugs.json')return {json:async()=>({items:[{name:'Repatha',brand:'Repatha',slug:'repatha',url:'/drugs/repatha/'},{name:'Ozempic',brand:'Ozempic',slug:'ozempic',url:'/drugs/ozempic/'}]})};if(fail)throw new Error('x');return {json:async()=>cfg};},Math:{...Math,random:()=>random},encodeURIComponent,Date,JSON,setTimeout:f=>{timers.push(f);return 1;},setInterval:f=>{intervals.push(f);return intervals.length;},clearInterval:i=>{cleared.push(i);}};
   ctx.localStorage=win.localStorage;
   vm.runInNewContext(src,ctx);
   return {inserted,jump,intervals,cleared,assigned,appended,drugIn,drugList,chips,homeLink,block,head,brandEls,main,thanks,emailBox,emailThanks,bar,go,x,toggle,form,phone,hp,msg,eform,email,consent,ehp,emsg,events,images,sent,timers,store,sstore,win,doc,wl,
@@ -87,16 +87,16 @@ test('interest on + live off: shown with the brand filled; variant copy and pers
 test('phone submit: rejects bad numbers with a message and sends nothing',async()=>{
   const h=harness({cfg:ON});await h.wait();
   for(const bad of ['','12345','(123) 456-7890','(832) 056-7788','5555555555','(832) 555-0142','abcdefghij','1234567890123']){
-    h.phone.value=bad;h.submit();assert.match(h.msg.textContent,/valid 10-digit US mobile number/,bad);assert.equal(h.sent.length,0,bad);}
+    h.phone.value=bad;await h.submit();assert.match(h.msg.textContent,/valid 10-digit US mobile number/,bad);assert.equal(h.sent.length,0,bad);}
   assert.equal(h.main.hidden,false);
 });
 test('phone submit: posts phone + drug + variant + the exact consent text; analytics and beacons never carry the number',async()=>{
   const h=harness({cfg:ON,search:'?utm_source=fb&utm_medium=cpc&utm_campaign=nov'});await h.wait();
-  h.phone.value='(832) 456-7788';h.submit();
+  h.phone.value='(832) 456-7788';await h.submit();
   assert.equal(h.sent.length,1);const b=new URLSearchParams(h.sent[0]);
   assert.equal(b.get('form_type'),'text_waitlist');assert.equal(b.get('phone'),'+18324567788');assert.equal(b.get('drug'),'Repatha');assert.equal(b.get('drug_slug'),'repatha');assert.equal(b.get('variant'),'coupons');
-  assert.equal(b.get('consent_version'),'2026-11-20-v1');assert.equal(b.get('consent_text'),CONSENT,'saves the exact wording that was on screen');
-  assert.equal(b.get('source_page'),'/drugs/repatha/');assert.equal(b.get('utm_source'),'fb');assert.equal(b.get('utm_medium'),'cpc');assert.equal(b.get('utm_campaign'),'nov');assert.equal(b.get('useragent'),'test-agent');
+  assert.equal(b.get('consent_version'),'2026-11-20-v1-check1');assert.equal(b.get('consent_text').endsWith(CONSENT),true,'saves the exact wording that was on screen');
+  assert.equal(b.get('source_page'),'/drugs/repatha/');assert.equal(b.get('utm_source'),'fb');assert.equal(b.get('utm_medium'),'cpc');assert.equal(b.get('utm_campaign'),'nov');assert.equal(b.has('useragent'),false);
   assert.equal(h.main.hidden,true);assert.equal(h.thanks.hidden,false);assert.equal(h.bar.hidden,true);
   assert(h.events.some(e=>e[1]==='sms_waitlist_signup'&&e[2].drug_slug==='repatha'));
   const leak=JSON.stringify([h.events,h.images]);assert(!/8324567788|\(832\)/.test(leak),'number must never reach analytics or beacon URLs');
@@ -104,13 +104,13 @@ test('phone submit: posts phone + drug + variant + the exact consent text; analy
   assert(h.sent.every(s=>!s.includes('undefined')));
 });
 test('phone submit: accepts +1 / dashes / spaces; honeypot gets nothing; repeat on same drug counts one click but still stores the signup',async()=>{
-  const h=harness({cfg:ON});await h.wait();h.phone.value='1-832-456-7788';h.hp.value='bot';h.submit();assert.equal(h.sent.length,0,'honeypot');h.hp.value='';
-  h.submit();assert.equal(new URLSearchParams(h.sent[0]).get('phone'),'+18324567788');
-  const again=harness({cfg:ON,store:h.store});await again.wait();again.phone.value='832 456 7788';again.submit();
+  const h=harness({cfg:ON});await h.wait();h.phone.value='1-832-456-7788';h.hp.value='bot';await h.submit();assert.equal(h.sent.length,0,'honeypot');h.hp.value='';
+  await h.submit();assert.equal(new URLSearchParams(h.sent[0]).get('phone'),'+18324567788');
+  const again=harness({cfg:ON,store:h.store});await again.wait();again.phone.value='832 456 7788';await again.submit();
   assert.equal(again.sent.length,1,'signup still stored');assert.equal(again.images.length,0,'no second interest beacon for the same drug');
 });
-test('phone submit still works where sendBeacon is missing (falls back to fetch, silently)',async()=>{
-  const h=harness({cfg:ON,beacon:false});await h.wait();h.phone.value='8324567788';h.submit();assert.equal(h.sent.length,1);assert.equal(h.thanks.hidden,false);
+test('phone submit waits for a server receipt without sendBeacon',async()=>{
+  const h=harness({cfg:ON,beacon:false});await h.wait();h.phone.value='8324567788';await h.submit();assert.equal(h.sent.length,1);assert.equal(h.thanks.hidden,false);
 });
 test('email fallback: counted once, validates, needs its own consent, posts with a tagged source, analytics stay anonymous',async()=>{
   const h=harness({cfg:ON});await h.wait();h.toggle.listeners.click();
@@ -118,8 +118,8 @@ test('email fallback: counted once, validates, needs its own consent, posts with
   h.email.value='nope';h.esubmit();assert.match(h.emsg.textContent,/valid email/);assert.equal(h.sent.length,0);
   h.email.value='person@example.test';h.consent.checked=false;h.esubmit();assert.match(h.emsg.textContent,/check the box/);assert.equal(h.sent.length,0);
   h.ehp.value='bot';h.consent.checked=true;h.esubmit();assert.equal(h.sent.length,0,'honeypot');h.ehp.value='';
-  h.esubmit();assert.equal(h.sent.length,1);const body=new URLSearchParams(h.sent[0]);
-  assert.equal(body.get('email'),'person@example.test');assert.equal(body.get('drug'),'Repatha');assert.equal(body.get('source'),'SMS interest (coupons)');assert(!body.get('form_type'));
+  await h.esubmit();assert.equal(h.sent.length,1);const body=new URLSearchParams(h.sent[0]);
+  assert.equal(body.get('email'),'person@example.test');assert.equal(body.get('drug'),'Repatha');assert.equal(body.get('variant'),'coupons');assert.equal(body.get('form_type'),'interest_email');assert.equal(body.get('opt_in'),'yes');
   assert.equal(h.eform.hidden,true);assert.equal(h.emailThanks.hidden,false);
   assert(!JSON.stringify(h.events).includes('person@example.test'),'email never goes to analytics');
   assert(h.images.some(i=>/ev=sms_interest_email&slug=repatha&x=coupons/.test(i)));assert(!h.images.join('').includes('person@example.test'));
@@ -137,7 +137,7 @@ test('slim bar: scroll trigger at ~40%, "Add my number" scrolls to + focuses the
   const next=harness({cfg:ON,sstore:d.sstore});await next.wait();next.timers[0]();assert.equal(next.bar.hidden,true,'stays dismissed for the session');
 });
 test('slim bar: never appears after a successful signup',async()=>{
-  const h=harness({cfg:ON});await h.wait();h.phone.value='8324567788';h.submit();h.timers[0]();assert.equal(h.bar.hidden,true);
+  const h=harness({cfg:ON});await h.wait();h.phone.value='8324567788';await h.submit();h.timers[0]();assert.equal(h.bar.hidden,true);
 });
 test('copy stays honest: text alerts are "launching soon", never claims texts are already being sent',()=>{
   const s=fs.readFileSync('scripts/_add-sms-interest.mjs','utf8');assert.match(s,/LAUNCHING SOON/);assert.match(s,/We’ll text you when/);assert(!/we(?:’|')ll text you (?:now|right away|instantly)/i.test(s));
@@ -173,37 +173,37 @@ test('home: reveals band + hero link, keeps the static headline, loads the medic
 });
 test('home submit: needs a medication and a valid number; listed drug gets its real slug; consent version is the home version',async()=>{
   const h=harness({cfg:ON,home:true});await h.wait();h.phone.value='(832) 456-7788';
-  h.drugIn.value='';h.submit();assert.match(h.msg.textContent,/enter your medication/);assert.equal(h.sent.length,0);
-  h.drugIn.value='x';h.submit();assert.match(h.msg.textContent,/enter your medication/);
-  h.drugIn.value='repatha';h.phone.value='123';h.submit();assert.match(h.msg.textContent,/valid 10-digit/);assert.equal(h.sent.length,0);
-  h.phone.value='(832) 456-7788';h.consentEl;h.submit();assert.equal(h.sent.length,1);const b=new URLSearchParams(h.sent[0]);
+  h.drugIn.value='';await h.submit();assert.match(h.msg.textContent,/enter your medication/);assert.equal(h.sent.length,0);
+  h.drugIn.value='x';await h.submit();assert.match(h.msg.textContent,/enter your medication/);
+  h.drugIn.value='repatha';h.phone.value='123';await h.submit();assert.match(h.msg.textContent,/valid 10-digit/);assert.equal(h.sent.length,0);
+  h.phone.value='(832) 456-7788';h.consentEl;await h.submit();assert.equal(h.sent.length,1);const b=new URLSearchParams(h.sent[0]);
   assert.equal(b.get('form_type'),'text_waitlist');assert.equal(b.get('phone'),'+18324567788');assert.equal(b.get('drug'),'Repatha','canonical name');assert.equal(b.get('drug_slug'),'repatha');
-  assert.equal(b.get('variant'),'home');assert.equal(b.get('consent_version'),'2026-11-21-home-v1');assert.equal(b.get('source_page'),'/drugs/repatha/'.replace('/drugs/repatha/','/drugs/repatha/'));
+  assert.equal(b.get('variant'),'home');assert.equal(b.get('consent_version'),'2026-11-21-home-v1-check1');assert.equal(b.get('source_page'),'/drugs/repatha/'.replace('/drugs/repatha/','/drugs/repatha/'));
   assert.equal(h.main.hidden,true);assert.equal(h.thanks.hidden,false);assert.equal(h.brandEls[0].textContent,'Repatha');
   assert(!h.events.some(e=>e[1]==='sms_waitlist_signup'),'redirecting: the GA event is NOT fired here (it would be dropped on unload); the destination page sends it');assert.equal(JSON.parse(h.sstore.sr_si_done).ev,1);assert.match(h.images[0],/ev=sms_interest_click&slug=repatha&x=home/);
   assert(!/8324567788|\(832\)/.test(JSON.stringify([h.events,h.images])),'number never reaches analytics');
 });
 test('home submit: an unlisted medication is still captured (custom slug, text kept) but never sent to analytics',async()=>{
-  const h=harness({cfg:ON,home:true});await h.wait();h.drugIn.value='  Some New Drug! ';h.phone.value='8324567788';h.submit();
+  const h=harness({cfg:ON,home:true});await h.wait();h.drugIn.value='  Some New Drug! ';h.phone.value='8324567788';await h.submit();
   const b=new URLSearchParams(h.sent[0]);assert.equal(b.get('drug'),'Some New Drug!');assert.equal(b.get('drug_slug'),'custom-some-new-drug');
   assert(h.events.some(e=>e[1]==='sms_waitlist_signup'&&e[2].drug_slug==='custom'));assert.match(h.images[0],/slug=custom&x=home/);
   assert(!JSON.stringify([h.events,h.images]).toLowerCase().includes('some new drug'),'typed medication names never go to analytics');assert.equal(h.brandEls[0].textContent,'Some New Drug!');
-  const odd=harness({cfg:ON,home:true});await odd.wait();odd.drugIn.value='###';odd.phone.value='8324567788';odd.submit();assert.equal(new URLSearchParams(odd.sent[0]).get('drug_slug'),'custom-other');
+  const odd=harness({cfg:ON,home:true});await odd.wait();odd.drugIn.value='###';odd.phone.value='8324567788';await odd.submit();assert.equal(new URLSearchParams(odd.sent[0]).get('drug_slug'),'custom-other');
 });
 test('home: honeypot gets nothing; quick-pick chips fill the medication and jump to the phone field',async()=>{
-  const h=harness({cfg:ON,home:true});await h.wait();h.drugIn.value='Ozempic';h.phone.value='8324567788';h.hp.value='bot';h.submit();assert.equal(h.sent.length,0);
+  const h=harness({cfg:ON,home:true});await h.wait();h.drugIn.value='Ozempic';h.phone.value='8324567788';h.hp.value='bot';await h.submit();assert.equal(h.sent.length,0);
   h.chips[1].listeners.click();assert.equal(h.drugIn.value,'Ozempic');assert.equal(h.phone.focused,true);h.chips[0].listeners.click();assert.equal(h.drugIn.value,'Repatha');
 });
 
 // ---- Fewer clicks: homepage signup goes straight to the drug page; the drug page confirms in place
 test('home signup with a listed drug: after a brief beat, goes straight to that drug page and leaves a hand-off note',async()=>{
-  const h=harness({cfg:ON,home:true});await h.wait();h.drugIn.value='ozempic';h.phone.value='8324567788';h.submit();
+  const h=harness({cfg:ON,home:true});await h.wait();h.drugIn.value='ozempic';h.phone.value='8324567788';await h.submit();
   assert.equal(h.sent.length,1,'signup is posted first');assert.equal(h.assigned.length,0,'not navigated until the timer fires (beacon is queued first)');
   const note=JSON.parse(h.sstore.sr_si_done);assert.equal(note.slug,'ozempic');assert.equal(note.name,'Ozempic');
   h.timers[h.timers.length-1]();assert.deepEqual(h.assigned,['/drugs/ozempic/']);
 });
 test('home signup with an unlisted drug: stays on the page with the thank-you (no page to send them to)',async()=>{
-  const h=harness({cfg:ON,home:true});await h.wait();h.drugIn.value='Some New Drug';h.phone.value='8324567788';h.submit();
+  const h=harness({cfg:ON,home:true});await h.wait();h.drugIn.value='Some New Drug';h.phone.value='8324567788';await h.submit();
   assert.equal(h.sent.length,1);assert.equal(h.thanks.hidden,false);h.timers.forEach(t=>t());assert.equal(h.sstore.sr_si_done,undefined);assert.equal(h.assigned.length,0,'nothing navigates even after every timer fires');
 });
 test('arriving on the drug page after a homepage signup: card shows "you\'re on the list" (not asked again) + a small confirmation banner',async()=>{
@@ -218,7 +218,7 @@ test('arriving on the drug page after a homepage signup: card shows "you\'re on 
 });
 test('guide pages: the card uses the name on the block when the page has no drug profile',async()=>{
   const h=harness({cfg:ON,guideName:'Ozempic'});await h.wait();assert.match(h.head.textContent,/Ozempic/);assert.equal(h.brandEls[0].textContent,'Ozempic');
-  h.phone.value='8324567788';h.submit();assert.equal(new URLSearchParams(h.sent[0]).get('drug'),'Ozempic');
+  h.phone.value='8324567788';await h.submit();assert.equal(new URLSearchParams(h.sent[0]).get('drug'),'Ozempic');
 });
 
 // ---- Campaign (UTM) attribution for waitlist signups
@@ -236,7 +236,7 @@ test('utm: the page and Apps Script sanitizers both produce the expected value f
 const UTM_URL='?utm_source=Facebook&utm_medium=paid_social&utm_campaign=Nov-Test&utm_content=ad-a&utm_term=repatha';
 const CONSENT_ON=JSON.stringify({analytics:true,advertising:false,personalization:false,version:2,timestamp:1}),CONSENT_OFF=JSON.stringify({analytics:false,advertising:false,personalization:false,version:2,timestamp:1});
 const attrOf=h=>{const b=new URLSearchParams(h.sent[0]);return Object.fromEntries(['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].map(k=>[k,b.get(k)]));};
-const go=async(o,phone='8324567788')=>{const h=harness({cfg:ON,...o});await h.wait();h.phone.value=phone;h.submit();return h;};
+const go=async(o,phone='8324567788')=>{const h=harness({cfg:ON,...o});await h.wait();h.phone.value=phone;await h.submit();return h;};
 test('attribution: sanitized UTMs (including content + term) ride along with the signup',async()=>{
   const h=await go({search:UTM_URL});
   assert.deepEqual(attrOf(h),{utm_source:'facebook',utm_medium:'paid_social',utm_campaign:'nov-test',utm_content:'ad-a',utm_term:'repatha'});
@@ -306,12 +306,12 @@ test('bar: steps aside while the footer is on screen, comes back when it leaves,
   top=99999;h.wl.scroll();assert.equal(h.bar.hidden,false,'footer left the screen: back');
   top=300;h.wl.scroll();assert.equal(h.bar.hidden,true);h.timers.forEach(t=>t());assert.equal(h.bar.hidden,true,'the delayed timer also respects the footer');
   top=99999;h.x.listeners.click();top=300;h.wl.scroll();top=99999;h.wl.scroll();assert.equal(h.bar.hidden,true,'a dismissed bar stays dismissed');
-  const done=harness({cfg:ON,footerTop:99999});await done.wait();done.phone.value='8324567788';done.submit();const d=done.doc.querySelector('footer');d.getBoundingClientRect=()=>({top:300});d.getBoundingClientRect=()=>({top:99999});done.wl.scroll();assert.equal(done.bar.hidden,true,'after signing up the bar never returns');
+  const done=harness({cfg:ON,footerTop:99999});await done.wait();done.phone.value='8324567788';await done.submit();const d=done.doc.querySelector('footer');d.getBoundingClientRect=()=>({top:300});d.getBoundingClientRect=()=>({top:99999});done.wl.scroll();assert.equal(done.bar.hidden,true,'after signing up the bar never returns');
 });
 
 // ---- GA4 conversion hand-off (Google drops a pending batch when the page changes)
 test('home signup, unlisted drug: no redirect, so the GA conversion is sent right here (slug "custom", no medication text)',async()=>{
-  const h=harness({cfg:ON,home:true});await h.wait();h.drugIn.value='Some New Drug';h.phone.value='8324567788';h.submit();
+  const h=harness({cfg:ON,home:true});await h.wait();h.drugIn.value='Some New Drug';h.phone.value='8324567788';await h.submit();
   const e=h.events.find(x=>x[1]==='sms_waitlist_signup');assert(e);assert.deepEqual(JSON.parse(JSON.stringify(e[2])),{drug_slug:'custom',variant:'home'});assert(!JSON.stringify(h.events).toLowerCase().includes('some new drug'));
 });
 test('arriving from the homepage signup: the drug page sends the GA conversion once (variant "home"); a reload or an older note does not re-send it',async()=>{
@@ -329,12 +329,39 @@ test('Apps Script click beacon uses a keepalive request so it survives the homep
 // ---- Content-page band surface
 test('content-page band: signups, analytics and the redirect hand-off are labeled with the "content" surface (homepage stays "home")',async()=>{
   const h=harness({cfg:ON,home:true,surface:'content'});await h.wait();assert.equal(h.block.attrs['data-si-variant'],'content');
-  h.drugIn.value='Some New Drug';h.phone.value='8324567788';h.submit();assert.equal(new URLSearchParams(h.sent[0]).get('variant'),'content');
+  h.drugIn.value='Some New Drug';h.phone.value='8324567788';await h.submit();assert.equal(new URLSearchParams(h.sent[0]).get('variant'),'content');
   assert(h.events.some(e=>e[1]==='sms_waitlist_signup'&&e[2].variant==='content'&&e[2].drug_slug==='custom'));
-  const l=harness({cfg:ON,home:true,surface:'content'});await l.wait();l.drugIn.value='repatha';l.phone.value='8324567788';l.submit();assert.equal(new URLSearchParams(l.sent[0]).get('variant'),'content');assert.match(l.images[0],/x=content/);
-  const home=harness({cfg:ON,home:true});await home.wait();home.drugIn.value='repatha';home.phone.value='8324567788';home.submit();assert.equal(new URLSearchParams(home.sent[0]).get('variant'),'home','homepage unchanged');
+  const l=harness({cfg:ON,home:true,surface:'content'});await l.wait();l.drugIn.value='repatha';l.phone.value='8324567788';await l.submit();assert.equal(new URLSearchParams(l.sent[0]).get('variant'),'content');assert.match(l.images[0],/x=content/);
+  const home=harness({cfg:ON,home:true});await home.wait();home.drugIn.value='repatha';home.phone.value='8324567788';await home.submit();assert.equal(new URLSearchParams(home.sent[0]).get('variant'),'home','homepage unchanged');
 });
 
 test('bar: uses the site footer (footer.relief-footer) rather than the first <footer> element on the page',()=>{
   const src=fs.readFileSync('assets/js/sms-interest.js','utf8');assert.match(src,/querySelector\("footer\.relief-footer"\)\s*\|\|\s*document\.querySelector\("body > footer"\)/);
+});
+
+test("no opt-in or no receipt means no success or redirect", async()=>{
+  for(const opts of [{opted:false},{saved:false}]){
+    const h=harness({cfg:ON,home:true,...opts});await h.wait();
+    h.drugIn.value="Repatha";h.phone.value="8324567788";
+    await h.submit();
+    assert.equal(h.sent.length,opts.saved===false?1:0);
+    assert.equal(h.thanks.hidden,true);
+    assert.equal(h.assigned.length,0);
+    assert.ok(h.msg.textContent);
+    assert.ok(!h.events.some(e=>e[1]==="sms_waitlist_signup"));
+  }
+});
+
+test('an unconfirmed email stays editable and never counts as a signup',async()=>{
+  const h=harness({cfg:ON,saved:false});
+  await h.wait();
+  h.toggle.listeners.click();
+  h.email.value='retry@example.test';
+  h.consent.checked=true;
+  await h.esubmit();
+  assert.equal(h.emailThanks.hidden,true);
+  assert.equal(h.email.value,'retry@example.test');
+  assert.match(h.emsg.textContent,/confirm/);
+  assert(!JSON.stringify(h.events).includes('sms_interest_email'));
+  assert(!h.images.some(i=>i.includes('ev=sms_interest_email')));
 });

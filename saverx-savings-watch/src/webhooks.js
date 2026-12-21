@@ -42,6 +42,15 @@ export async function webhooks(ctx, request, url) {
     await store.restoreConsents(phoneHmac);
     return twiml();
   }
+  if (word === "SAVED" || word === "ISSUE") {
+    const outcome = word === "SAVED" ? "worked" : "need_help";
+    if (!await store.recordSmsOutcome(phoneHmac, outcome, ctx.iso())) return twiml();
+    await store.addEvent(day, "sms_outcome_" + outcome, "all");
+    if (await store.isSuppressed(phoneHmac)) return twiml();
+    return twiml(word === "SAVED"
+      ? "<Message>SaveRx: Thanks for confirming. Reply STOP to opt out.</Message>"
+      : "<Message>SaveRx: Try https://saverx.ai/learn/copay-card-not-working.html or email help@saverx.ai. No personal details by text. STOP to opt out.</Message>");
+  }
   if (HELP_WORDS.includes(word)) {
     return twiml("<Message>SaveRx.ai: savings info you requested. Help: help@saverx.ai. Msg &amp; data rates may apply. Reply STOP to opt out.</Message>");
   }
