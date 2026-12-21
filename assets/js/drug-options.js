@@ -38,7 +38,7 @@
   set('[data-summary-source]',profile.checkedAt?`Manufacturer sources checked ${profile.checkedAt}. Confirm current terms; your actual cost depends on eligibility, coverage, and supply.`:'Program minimums are not your confirmed price. Confirm current terms; your actual cost depends on eligibility, coverage, and supply.');
   const priceEl=$('[data-drug-copay]');priceEl?.parentElement.classList.toggle('drug-price-text',o.price===null);
   set('[data-drug-supply]',profile.copay?.supply?`For an eligible ${profile.copay.supply}`:'Eligible supply and program terms vary');
-  if(profile.copay?.eligibility)set('[data-drug-eligibility]',profile.copay.eligibility);
+  if(profile.copay?.eligibility)set('[data-drug-eligibility]',o.price===null?'Check the manufacturer’s current eligibility rules and benefit limits.':profile.copay.eligibility);
   set('[data-drug-price-source]',profile.checkedAt?`Manufacturer source checked ${profile.checkedAt}.${o.price===null?' Recheck the current offer.':' Program limits apply.'}`:'SaveRx feed lists this offer when available. Confirm current price and terms on the official site.');
   link('[data-program-link="self"]',o.url,'Or enroll yourself on the official site ↗');
   link('[data-program-link="copay"]',o.url,o.url?'Review official program ↗':'Program link unavailable');
