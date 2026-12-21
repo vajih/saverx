@@ -118,8 +118,8 @@ test('email fallback: counted once, validates, needs its own consent, posts with
   h.email.value='nope';h.esubmit();assert.match(h.emsg.textContent,/valid email/);assert.equal(h.sent.length,0);
   h.email.value='person@example.test';h.consent.checked=false;h.esubmit();assert.match(h.emsg.textContent,/check the box/);assert.equal(h.sent.length,0);
   h.ehp.value='bot';h.consent.checked=true;h.esubmit();assert.equal(h.sent.length,0,'honeypot');h.ehp.value='';
-  h.esubmit();assert.equal(h.sent.length,1);const body=new URLSearchParams(h.sent[0]);
-  assert.equal(body.get('email'),'person@example.test');assert.equal(body.get('drug'),'Repatha');assert.equal(body.get('source'),'SMS interest (coupons)');assert(!body.get('form_type'));
+  await h.esubmit();assert.equal(h.sent.length,1);const body=new URLSearchParams(h.sent[0]);
+  assert.equal(body.get('email'),'person@example.test');assert.equal(body.get('drug'),'Repatha');assert.equal(body.get('variant'),'coupons');assert.equal(body.get('form_type'),'interest_email');assert.equal(body.get('opt_in'),'yes');
   assert.equal(h.eform.hidden,true);assert.equal(h.emailThanks.hidden,false);
   assert(!JSON.stringify(h.events).includes('person@example.test'),'email never goes to analytics');
   assert(h.images.some(i=>/ev=sms_interest_email&slug=repatha&x=coupons/.test(i)));assert(!h.images.join('').includes('person@example.test'));
@@ -350,4 +350,18 @@ test("no opt-in or no receipt means no success or redirect", async()=>{
     assert.ok(h.msg.textContent);
     assert.ok(!h.events.some(e=>e[1]==="sms_waitlist_signup"));
   }
+});
+
+test('an unconfirmed email stays editable and never counts as a signup',async()=>{
+  const h=harness({cfg:ON,saved:false});
+  await h.wait();
+  h.toggle.listeners.click();
+  h.email.value='retry@example.test';
+  h.consent.checked=true;
+  await h.esubmit();
+  assert.equal(h.emailThanks.hidden,true);
+  assert.equal(h.email.value,'retry@example.test');
+  assert.match(h.emsg.textContent,/confirm/);
+  assert(!JSON.stringify(h.events).includes('sms_interest_email'));
+  assert(!h.images.some(i=>i.includes('ev=sms_interest_email')));
 });

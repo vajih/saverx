@@ -90,7 +90,7 @@ test('waitlist relay requires consent and a sheet receipt, and conceals duplicat
   const body={...GOOD,form_type:'text_waitlist',phone:'+18324567788',opt_in:'yes',variant:'home',
     consent_version:'2026-11-21-home-v1-check1',consent_text:'Yes, add me to the free text alert waitlist. I agree to the recurring texts described below. '+disclosure};
   const submit=(change={},h=headers)=>relay({method:'POST',headers:h,body:{...body,...change}},{
-    setHeader(k,v){assert.equal(v,'no-store')},status(code){return {json:data=>({code,...data})}}
+    setHeader(k,v){if(k==='Cache-Control')assert.equal(v,'no-store')},status(code){return {json:data=>({code,...data})}}
   });
   const upstream=t.mock.method(globalThis,'fetch',async (_,options)=>{
     const fields=Object.fromEntries(options.body);

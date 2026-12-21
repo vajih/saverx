@@ -7,14 +7,15 @@
  *       (the exact text on screen is saved with the row as the consent record) -> thanks.
  *       Fallback: "Prefer email instead?" -> the existing consented email list, source tagged.
  * A slim dismissible bar appears after ~12s or ~40% scroll if the card isn't in view (never a full-screen popup).
- * Analytics (GA4 + EventLog beacons) carry only drug_slug + variant. The phone number goes ONLY to the Apps Script
- * endpoint (same as the other forms), never to gtag or any beacon URL.
+ * Analytics (GA4 + EventLog beacons) carry only drug_slug + variant. The SaveRx relay forwards contact data to Apps Script.
+ * No contact data is included in gtag or beacon URLs.
  * Variant (A/B headline): "coupons" vs "updates", stored per visitor in localStorage.
  */
 (function () {
   "use strict";
   var blocks = document.querySelectorAll("[data-sms-interest]");
   if (!blocks.length) return;
+  var SIGNUP_API = "https://saverx.vercel.app/api/text-waitlist";
   var FORM_API = window.SAVERX_FORM_API ||
     "https://script.google.com/macros/s/AKfycbxFzCPGBdOz215LTi97zqgyCAzd2fACiVcBh4Ic6emYhfoL9JcH0Ns09cvbpWZ-qJs6sA/exec";
   var DONE_KEY = "sr_si_done";               // set by the homepage band right before it sends the visitor to their drug page
@@ -31,11 +32,6 @@
     // keepalive fetch survives the page change (the homepage redirects right after a signup); an <img> request can be cancelled.
     try { if (typeof fetch === "function") { fetch(url, { mode: "no-cors", keepalive: true }); return; } } catch (_) {}
     try { new Image().src = url; } catch (_) {}
-  }
-  function post(fields) {
-    var body = new URLSearchParams(fields).toString(), sent = false;
-    try { if (navigator.sendBeacon) sent = navigator.sendBeacon(FORM_API, new Blob([body], { type: "application/x-www-form-urlencoded" })); } catch (_) {}
-    if (!sent) { try { fetch(FORM_API, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, mode: "no-cors", body: body, keepalive: true }); } catch (_) {} }
   }
   function pickVariant() {
     var v = null;
@@ -218,7 +214,7 @@
         });
         var busy = false, submitButton = form.querySelector("[data-si-btn]");
         form.method = "post";
-        form.action = "/api/text-waitlist";
+        form.action = SIGNUP_API;
         var permission = document.createElement("input");
         permission.type = "checkbox";
         permission.required = true;
@@ -259,9 +255,9 @@
           controls.forEach(function (c) { c.disabled = true; });
           track("sms_waitlist_attempt", {variant: vr});
           try {
-            var response = await fetch("/api/text-waitlist", {
+            var response = await fetch(SIGNUP_API, {
               signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(18000) : undefined,
-              method: "POST", credentials:"omit", referrerPolicy:"strict-origin",
+              method: "POST", credentials:"omit", referrerPolicy:"no-referrer",
               headers: {"Content-Type":"application/x-www-form-urlencoded"},
               body: new URLSearchParams({
             opt_in:"yes", form_type: "text_waitlist", phone: phone, drug: drugText, drug_slug: drugSlug, variant: vr,
@@ -318,14 +314,32 @@
         if (emailBox) { emailBox.hidden = false; var em = emailBox.querySelector("input[type=email]"); if (em && em.focus) em.focus(); }
       });
       var eform = q("[data-si-email-form]");
-      if (eform) eform.addEventListener("submit", function (e) {
+      var sendingEmail = false;
+      if (eform) eform.addEventListener("submit", async function (e) {
         e.preventDefault();
         var email = eform.querySelector("input[type=email]"), consent = eform.querySelector("input[type=checkbox]"),
             hp = eform.querySelector("input[name=website]"), msg = eform.querySelector("[data-si-email-msg]");
         if (hp && hp.value) return;
         if (!email || !email.value || email.value.indexOf("@") < 1) { if (msg) msg.textContent = "Enter a valid email address."; return; }
         if (!consent || !consent.checked) { if (msg) msg.textContent = "Please check the box to agree to receive emails."; return; }
-        post({ email: email.value.trim(), drug: pageName || slug, source: "SMS interest (" + vr + ")", useragent: navigator.userAgent || "", referrer: document.referrer || "" });
+        if (sendingEmail || eform.hidden) return;
+        sendingEmail = true;
+        if (msg) msg.textContent = "Saving…";
+        try {
+          var receipt = await fetch(SIGNUP_API, {
+            method:"POST", credentials:"omit", referrerPolicy:"no-referrer",
+            signal:typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(18000) : undefined,
+            headers:{"Content-Type":"application/x-www-form-urlencoded"},
+            body:new URLSearchParams({form_type:"interest_email", opt_in:"yes", email:email.value.trim(),
+              drug:pageName || slug, variant:vr}).toString()
+          });
+          if (!receipt.ok || (await receipt.json()).saved !== true) throw new Error("Unconfirmed");
+        } catch (_) {
+          if (msg) msg.textContent = "We couldn’t confirm your email signup. Check the address and try again.";
+          return;
+        } finally { sendingEmail = false; }
+        email.value = "";
+        if (msg) msg.textContent = "";
         track("sms_interest_email", { drug_slug: slug, variant: vr });
         beacon("sms_interest_email", slug, vr);
         eform.hidden = true;
