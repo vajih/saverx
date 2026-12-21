@@ -351,7 +351,7 @@ Which option fits your situation best? Reply and let me know — I read every em
 
 ---
 
-## Feature 4: AI Chat Upgrade (Revenue-Aware)
+## Feature 4: AI Chat Upgrade (CANCELLED: chat removed in December 2026)
 
 ### File to modify
 

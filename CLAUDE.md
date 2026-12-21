@@ -20,7 +20,6 @@ SaveRx.ai is a **prescription drug savings website** with 358 static HTML drug p
 saverx.ai (Cloudflare Pages)
 ├── 358 static HTML drug pages  →  drugs/{drug-name}.html
 ├── Homepage                    →  index.html
-├── Cloudflare Worker AI chat   →  saverx-chat-proxy/src/index.js
 ├── Google Apps Script backend  →  scripts/Code.gs
 │   └── doPost: captures email + drug → Google Sheet + Resend (transactional email)
 ├── Google Sheet (leads)        →  ID: 19AJUSoi_q-IYMWahKJ9EsIW8vRRW1fZQOiL3X7J_hAE
@@ -30,9 +29,8 @@ saverx.ai (Cloudflare Pages)
 └── Admin dashboard             →  admin-server.js + admin.html (localhost:3001)
 ```
 
-**Hosting:** Cloudflare Pages + Workers
+**Hosting:** Cloudflare Pages
 **Deploy:** `wrangler pages deploy . --project-name saverx`
-**Worker deploy:** `cd saverx-chat-proxy && wrangler deploy`
 
 ---
 
@@ -52,7 +50,7 @@ saverx.ai (Cloudflare Pages)
 - **`drugs/glp1-online.html`** — GLP-1 telehealth comparison page (5 providers, FAQs, JSON-LD)
 - **`docs/EMAIL_UPDATES.md`** — email CTA copy with UTM params for GLP-1 sequences
 - **`data/affiliates.json`** — affiliate provider data (placeholder URLs pending approval)
-- **AI chat upgrade** — GLP-1 intent detection + affiliate recommendations in Worker
+- **Ask SaveRx AI chat removed (Dec 2026)** — its Worker had no login or rate limit, so anyone could run up the OpenAI bill. Do not re-add a public AI endpoint without rate limits and a spend cap.
 - **`SETUP_GUIDE.md`** — step-by-step affiliate setup and deployment guide
 - `sitemap.xml` updated with glp1-online.html at priority 0.9
 
@@ -92,7 +90,6 @@ saverx.ai (Cloudflare Pages)
 | `data/saverx-leads.csv`          | Raw exported leads from Google Sheet                                         |
 | `data/saverx-leads-deduped.csv`  | Deduplicated leads                                                           |
 | `data/affiliates.json`           | Affiliate provider data + placeholder URLs (update after approval)           |
-| `saverx-chat-proxy/src/index.js` | Cloudflare Worker — AI chat proxy                                            |
 | `assets/css/components.css`      | Shared CSS components                                                        |
 | `assets/css/tokens.css`          | Design tokens (colors, spacing, fonts)                                       |
 | `admin-server.js`                | Admin dashboard Node.js server                                               |
@@ -112,12 +109,6 @@ RESEND_API_KEY=re_...               # Resend.com API key (send-only restricted k
 
 For Google Apps Script, `RESEND_API_KEY` is stored in Project Settings → Script Properties (NOT in .env).
 
-For the Cloudflare Worker (saverx-chat-proxy), secrets are set via:
-
-```bash
-wrangler secret put OPENAI_API_KEY
-```
-
 For Google Apps Script, keys are stored in Project Settings → Script Properties (NOT in .env).
 
 ---
@@ -135,7 +126,6 @@ Each drug page follows this pattern:
   <!-- Hero section: drug name, description -->
   <!-- Savings section: pricing table, GoodRx info -->
   <!-- Email capture form → Google Apps Script endpoint -->
-  <!-- AI chat widget → Cloudflare Worker -->
   <!-- Footer -->
 </body>
 ```
@@ -187,7 +177,6 @@ Category drives which email template is sent (12 templates in `emails/`).
 
 - Drug pages: vanilla HTML/CSS/JS — no frameworks, no bundlers
 - Scripts: Node.js ESM (`import`/`export`), native `fetch` (Node 18+), no HTTP libraries
-- Worker: Cloudflare Workers JS (no Node.js APIs)
 - Apps Script: Google Apps Script (uses `UrlFetchApp`, `SpreadsheetApp`, `PropertiesService`)
 - CSS: uses design tokens from `assets/css/tokens.css` — use existing variables, don't add new colors
 
@@ -198,8 +187,7 @@ Category drives which email template is sent (12 templates in `emails/`).
 1. **GLP-1 affiliate CTAs** on 8 drug pages → `docs/REVENUE_SPEC.md` Feature 1
 2. **GLP-1 comparison page** `/drugs/glp1-online.html` → Feature 2
 3. **Email sequence CTAs** — add affiliate links to follow-up email templates in `emails/` → Feature 3
-4. **AI chat upgrade** in Worker → Feature 4
-5. **Insurance coverage tool** `/coverage-check.html` → Feature 5
+4. **Insurance coverage tool** `/coverage-check.html` → Feature 5
 
 Full specs, HTML, CSS, JS for all 5 features are in `docs/REVENUE_SPEC.md`.
 Full roadmap with timeline and projections is in `ROADMAP.md`.

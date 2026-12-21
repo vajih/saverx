@@ -17,7 +17,6 @@ Current assets:
 - 252 email leads segmented by drug (GLP-1, cardiovascular, diabetes, general)
 - Live email capture on every drug page (Google Apps Script → Google Sheets)
 - Transactional email via Resend.com: welcome + day 3/7 follow-ups, 12 segmented templates
-- Cloudflare Worker AI chat on every page
 - GTM + GA4 installed site-wide
 - Google AdSense application pending
 
@@ -132,7 +131,7 @@ Update the Resend email sequences (already written in `docs/EMAIL_SEQUENCES.md` 
 
 ---
 
-## Phase 4 — AI Chat Upgrade (Revenue-Aware Responses)
+## Phase 4 — AI Chat Upgrade (CANCELLED: the chat was removed in December 2026 because it could be abused)
 
 **Revenue: Affiliate CTA at end of every relevant chat answer | Effort: 2–3 days**
 
@@ -255,7 +254,6 @@ GLP-1 coverage is the #1 frustration of patients. Most insurance plans don't cov
 
 ### Week 3
 
-- [ ] Upgrade Cloudflare Worker AI chat with revenue-aware responses
 - [ ] Add GA4 event tracking for affiliate clicks (via GTM)
 - [ ] Apply for GoodRx Publisher API (if not already approved)
 - [ ] Apply for eHealth / GoHealth insurance affiliate

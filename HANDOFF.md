@@ -100,7 +100,6 @@ User clicks Unsubscribe link in email
 ### Hosting
 
 - **Static site**: Cloudflare Pages → `wrangler pages deploy . --project-name saverx`
-- **Worker (AI chat)**: `cd saverx-chat-proxy && wrangler deploy`
 
 ---
 
@@ -260,9 +259,9 @@ High-intent SEO page comparing telehealth GLP-1 providers. Full spec in `docs/RE
 
 Add affiliate links into the follow-up email templates. Currently they drive back to the drug page only.
 
-### Phase 4 — AI chat upgrade
+### Phase 4 — AI chat (cancelled)
 
-Make the Cloudflare Worker chat revenue-aware — surface relevant affiliate offers contextually. Spec in `docs/REVENUE_SPEC.md` Feature 4.
+The Ask SaveRx chat was removed in December 2026 because it could be abused.
 
 ### Phase 5 — Insurance coverage tool `/coverage-check.html`
 
@@ -280,7 +279,6 @@ Lead gen tool. Spec in `docs/REVENUE_SPEC.md` Feature 5.
 | `templates/index.html`           | Master drug page template (used by generator)                   |
 | `assets/css/tokens.css`          | Design tokens — use existing vars, don't add new colors         |
 | `assets/css/components.css`      | Shared CSS components                                           |
-| `saverx-chat-proxy/src/index.js` | Cloudflare Worker — AI chat proxy                               |
 | `docs/REVENUE_SPEC.md`           | Full HTML/CSS/JS specs for all 5 revenue features               |
 | `ROADMAP.md`                     | Strategic roadmap + master to-do                                |
 | `.env`                           | API keys (never commit)                                         |
@@ -321,6 +319,4 @@ curl -s -X POST "https://api.resend.com/emails" \
 # Deploy to Cloudflare Pages
 wrangler pages deploy . --project-name saverx
 
-# Deploy Cloudflare Worker (AI chat)
-cd saverx-chat-proxy && wrangler deploy
 ```

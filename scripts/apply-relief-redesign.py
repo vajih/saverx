@@ -73,7 +73,7 @@ def catalog(selected=None):
 def main_from(template):
     return re.search(r'<main\b.*?</main>', (TEMPLATES/template).read_text(), re.S).group(0)
 
-# Home uses the approved composition with the production request/newsletter/chat integrations.
+# Home uses the approved composition with the production request/newsletter integrations.
 home = ROOT/'index.html'
 old = home.read_text()
 body = main_from('home.html')
@@ -84,7 +84,7 @@ body = body.replace('<input id="medication"', '<input name="q" id="medication"')
 body = body.replace('id="search-form"', 'id="search-form" action="/drugs/" method="get"')
 alert = '<section class="section relief-alert"><div><div class="eyebrow">A little help finding it</div><h2>Missing a medication?</h2><p class="fine">Tell us what you’re looking for.</p></div><form id="med-alert-form"><label for="drugName">Medication name</label><input id="drugName" name="drug" required autocomplete="off" placeholder="Medication name"><label for="alertEmail">Email address</label><input id="alertEmail" name="email" type="email" required autocomplete="email" placeholder="you@example.com"><button type="submit" class="primary">Notify me ↗</button><p id="alertMsg" role="status" aria-live="polite"></p></form></section>'
 body += alert
-save_new('index.html', body, old, extra='<link rel="stylesheet" href="/assets/css/relief-chat.css">'+(TEMPLATES/'integrations.html').read_text())
+save_new('index.html', body, old, extra=(TEMPLATES/'integrations.html').read_text())
 # Directory is rendered from all existing local records, with usable HTML when JS is disabled.
 p = ROOT/'drugs/index.html';old=p.read_text();body=main_from('directory.html')
 body=re.sub(r'<div class="catalog-layout">.*?(?=</main>)',catalog(),body,flags=re.S)
