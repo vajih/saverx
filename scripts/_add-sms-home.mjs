@@ -18,7 +18,7 @@ export const LINK_END = "<!-- /saverx-sms-home-link -->";
 export const PENDING = ' hidden style="display:none" data-launch="pending"';
 const BAND_ANCHOR = '<div class="trustbar">';
 const LINK_ANCHOR = "<span>✓ No insurance details to search</span></div>";
-const ASSETS = '<link rel="stylesheet" href="/assets/css/sms-interest.css"><script defer src="/assets/js/sms-interest.js"></script>';
+const ASSETS = '<link rel="stylesheet" href="/assets/css/sms-interest.css?v=20261221"><script defer src="/assets/js/sms-interest.js?v=20261221"></script>';
 
 export const bandHtml = () => `${START}
 <section id="sms-home" class="sw-interest sw-home" data-sms-interest data-si-home data-sw-drug="home" data-si-consent-version="2026-11-21-home-v1"${PENDING} aria-labelledby="siHomeTitle">

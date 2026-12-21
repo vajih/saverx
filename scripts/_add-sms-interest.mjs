@@ -15,7 +15,7 @@ export const START = "<!-- saverx-sms-interest -->";
 export const END = "<!-- /saverx-sms-interest -->";
 export const PENDING = ' hidden style="display:none" data-launch="pending"';
 const ANCHOR = '<section id="enroll-help"';
-const ASSETS = '<link rel="stylesheet" href="/assets/css/sms-interest.css"><script defer src="/assets/js/sms-interest.js"></script>';
+const ASSETS = '<link rel="stylesheet" href="/assets/css/sms-interest.css?v=20261221"><script defer src="/assets/js/sms-interest.js?v=20261221"></script>';
 
 export const interestHtml = (slug, name = "") => `${START}
  <section id="sms-interest" class="sw-interest" data-sms-interest data-sw-drug="${slug}"${name ? ` data-si-name="${name}"` : ""}${PENDING} aria-labelledby="siTitle">
