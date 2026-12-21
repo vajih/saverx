@@ -17,7 +17,7 @@ export const START = "<!-- saverx-sms-band -->";
 export const END = "<!-- /saverx-sms-band -->";
 const SW_STRIP = "<!-- saverx-savings-watch-cta -->";
 const FOOTER = '<footer class="relief-footer">';
-const ASSETS = '<link rel="stylesheet" href="/assets/css/sms-interest.css"><script defer src="/assets/js/sms-interest.js"></script>';
+const ASSETS = '<link rel="stylesheet" href="/assets/css/sms-interest.css?v=20261221"><script defer src="/assets/js/sms-interest.js?v=20261221"></script>';
 export const DEFAULT_CHIPS = ["Repatha", "Ozempic", "Wegovy", "Dupixent", "Mounjaro"];
 export const GLP1_CHIPS = ["Ozempic", "Wegovy", "Mounjaro", "Zepbound", "Trulicity"];
 
