@@ -4,7 +4,7 @@ Ports the approved “A little less out of pocket” concept into the existing s
 
 ## What changes
 
-- Homepage: medication search, soft CSS sculptures, condition shelf, plain-language explanations. Existing medication requests, newsletter integration, consent and chat remain.
+- Homepage: medication search, soft CSS sculptures, condition shelf, plain-language explanations. Existing medication requests, newsletter integration and consent remain.
 - Directory: all 357 records with existing detail pages, rendered as HTML from `data/drugs.json`; search and condition filters work locally. No live prices are inferred from the directory.
 - Seven condition pages: local category membership with explicit Nurtec/Trelegy aliases; replaces malformed legacy grid JavaScript. Category alerts retain the same form field names and API.
 - Medication pages: coverage-first layout, shared identity, original data binding, forms, consent, analytics, enrollment help, pharmacy links and affiliate sections. Placeholder testimonials are removed from standard drug pages.

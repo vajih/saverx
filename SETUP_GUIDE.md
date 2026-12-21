@@ -97,31 +97,9 @@ The email CTA blocks in `docs/EMAIL_UPDATES.md` have placeholder URLs that need 
 
 ---
 
-## Part 3: Deploy Worker Changes
+## Part 3: (removed)
 
-The AI chat proxy (`saverx-chat-proxy/src/index.js`) has been updated with GLP-1 intent detection. Deploy it:
-
-```bash
-cd saverx-chat-proxy
-wrangler deploy
-```
-
-Expected output:
-
-```
-✨ Successfully published your Worker to saverx-chat-proxy.workers.dev
-```
-
-**Verify the Worker is live:**
-
-```bash
-curl -s -X POST https://saverx-chat-proxy.YOUR-SUBDOMAIN.workers.dev \
-  -H "Content-Type: application/json" \
-  -d '{"messages":[{"role":"user","content":"How can I get Ozempic online without insurance?"}]}' \
-  | jq .
-```
-
-The response should include affiliate provider recommendations.
+The Ask SaveRx AI chat and its Worker were removed in December 2026.
 
 ---
 
@@ -201,11 +179,6 @@ In the Apps Script editor, run the `createHourlyTrigger()` function once to inst
 - [ ] Confirm the row appears in the Google Sheet within ~30 seconds
 - [ ] Confirm the welcome email arrives within a few minutes
 
-**AI chat:**
-
-- [ ] Open any drug page and ask the chat widget: "How do I get Ozempic online without insurance?"
-- [ ] Response should include telehealth provider recommendations
-
 **Sitemap:**
 
 - [ ] Confirm [saverx.ai/sitemap.xml](https://saverx.ai/sitemap.xml) contains the `glp1-online.html` entry
@@ -246,5 +219,4 @@ Per the roadmap, also apply for:
 | `drugs/ozempic/index.html` (+ 6 others) | Affiliate CTA hrefs           |
 | `emails/glp1-email-2.html`              | Append affiliate CTA block    |
 | `emails/glp1-email-3.html`              | Apply full rewrite with CTAs  |
-| `saverx-chat-proxy/src/index.js`        | Already updated — deploy only |
 | `scripts/Code.gs`                       | Redeploy as new Web App       |
