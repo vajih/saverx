@@ -168,3 +168,21 @@ test('waitlist metrics: signups and distinct phones per campaign; untagged rows 
   const out=JSON.stringify(m);assert(!/\+1\d{10}/.test(out));
   const none=compute({eventLog:EL,leads:LEADS,ga4Views:200}).sms_interest;assert.deepEqual(none.waitlist_by_campaign,{});assert.deepEqual(none.waitlist_people_by_campaign,{});
 });
+
+test('site and pilot session totals do not add overlapping page rows',()=>{
+  const ctx=loadGs({eventLog:EL,leads:LEADS});
+  const row=(name,value)=>({dimensionValues:[{value:name}],metricValues:[{value:String(value)}]});
+  ctx.AnalyticsData={Properties:{runReport(req){
+    if(req.dimensions?.[0].name==='pagePath') return {rows:[row('/drugs/repatha/',4),row('/drugs/ozempic/',3)]};
+    if(req.dimensions) return {rows:[]};
+    return {rows:[row('',req.dimensionFilter?5:18)]};
+  }}};
+  const stats=ctx.fetchGa4PilotStats();
+  assert.equal(stats.total_sessions,5);
+  assert.equal(stats.site_sessions,18);
+  assert.equal(stats.by_page.repatha,4);
+  const m=ctx.computeEnrollMetrics();
+  assert.equal(m.sms_interest.lead_sheet_addresses,4);
+  assert.equal(m.sms_interest.emails.total,3);
+  assert(!JSON.stringify(m).includes('@example.test'));
+});

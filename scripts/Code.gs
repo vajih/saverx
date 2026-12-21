@@ -697,6 +697,16 @@ function fetchGa4PilotStats() {
     var dates = [{ startDate: TEST_START, endDate: "today" }];
     var prop = "properties/" + GA4_PROPERTY_ID;
 
+    // Page rows overlap. Only GA4's ungrouped report supplies the denominator.
+    function sessions(filter) {
+      var req = { metrics: [{ name: "sessions" }], dateRanges: dates };
+      if (filter) req.dimensionFilter = filter;
+      var report = AnalyticsData.Properties.runReport(req, prop);
+      return Number(((report.rows || [])[0] || {metricValues:[{value:0}]}).metricValues[0].value);
+    }
+    out.total_sessions = sessions(pilotFilter);
+    out.site_sessions = sessions(null);
+
     // Sessions by pilot page
     var byPage = AnalyticsData.Properties.runReport({
       dimensions: [{ name: "pagePath" }],
@@ -710,7 +720,7 @@ function fetchGa4PilotStats() {
       var slug = m ? m[1] : path;
       var n = Number(r.metricValues[0].value) || 0;
       out.by_page[slug] = (out.by_page[slug] || 0) + n;
-      out.total_sessions += n;
+
     });
 
     // Sessions by traffic source (pilot pages only) — separates facebook/paid from organic
@@ -805,8 +815,10 @@ function computeSmsInterest(ss, now) {
   }
   var leads = ss.getSheetByName(SHEET_NAME);
   if (leads) {
-    var lr = leads.getDataRange().getValues(), seen = {};
+    var lr = leads.getDataRange().getValues(), seen = {}, allEmails = Object.create(null);
     for (var j = 1; j < lr.length; j++) {
+      var address = String(lr[j][1] || "").trim().toLowerCase();
+      if (/^[^@\s]+@[^@\s]+$/.test(address)) allEmails[address] = true;
       var source = String(lr[j][3] || "");
       if (source.indexOf(SMS_INTEREST_SOURCE) !== 0) continue;
       var email = String(lr[j][1] || "").trim().toLowerCase();
@@ -820,6 +832,7 @@ function computeSmsInterest(ss, now) {
       var m = source.match(/\((coupons|updates)\)/);
       if (m) out.by_variant[m[1]].emails++;
     }
+    out.lead_sheet_addresses = Object.keys(allEmails).length;
   }
   var g = fetchGa4SmsViews();
   out.views = g.views; out.view_error = g.error || null;
@@ -1028,6 +1041,10 @@ function dailyEnrollmentReport() {
       "<p style='color:#64748b;margin:0 0 16px;'>" + new Date().toDateString() + " · last 24h: " +
       (m.events.last24.assist_cta_click || 0) + " CTA clicks · " + m.intakes.last24 + " intakes</p>" +
       guidedReportLine_() +
+      (m.ga4 && !m.ga4.error && m.ga4.site_sessions != null
+        ? "<p>Sitewide GA4 sessions since " + TEST_START + ": " + m.ga4.site_sessions + ". Pilot sessions are a subset. Page rows can overlap.</p>" : "") +
+      (m.sms_interest && m.sms_interest.lead_sheet_addresses != null
+        ? "<p>Distinct addresses in CopayEnrollments (all sources, including possible tests): " + m.sms_interest.lead_sheet_addresses + ". This count does not establish verification or permission to contact.</p>" : "") +
       "<p style='font-size:15px;margin:0 0 6px;'><b>Funnel (all-time):</b> " +
       (f.pilot_sessions !== null ? f.pilot_sessions + " pilot sessions (GA4) → " : "") +
       f.cta_views + " card views → " + f.cta_clicks + " clicks → " + f.intake_starts + " intake starts → " +

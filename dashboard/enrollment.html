@@ -57,6 +57,8 @@
     <div id="error" class="err" hidden></div>
 
     <div class="grid" id="kpis" hidden>
+      <div class="kpi"><b id="k-site">–</b><small>Sitewide sessions (GA4)</small></div>
+      <div class="kpi"><b id="k-lead-count">–</b><small>Distinct lead sheet emails · may include tests</small></div>
       <div class="kpi"><b id="k-sessions">–</b><small>Pilot sessions (GA4)</small></div>
       <div class="kpi"><b id="k-views">–</b><small>CTA card views</small></div>
       <div class="kpi"><b id="k-clicks">–</b><small>CTA clicks</small></div>
@@ -126,6 +128,8 @@
           $("stamp").textContent = "Generated " + new Date(m.generated_at).toLocaleString() +
             " · last 24h: " + ((m.events.last24 || {}).assist_cta_click || 0) + " CTA clicks, " +
             (m.intakes.last24 || 0) + " intakes";
+          $("k-site").textContent = m.ga4 && !m.ga4.error && m.ga4.site_sessions != null ? n(m.ga4.site_sessions) : "n/a";
+          $("k-lead-count").textContent = m.sms_interest && m.sms_interest.lead_sheet_addresses != null ? n(m.sms_interest.lead_sheet_addresses) : "n/a";
           $("k-sessions").textContent = (m.ga4 && !m.ga4.error) ? n(f.pilot_sessions) : "n/a";
           $("k-views").textContent = n(f.cta_views);
           $("k-clicks").textContent = n(f.cta_clicks);
@@ -183,7 +187,7 @@
             topRows("Primary difficulty", m.intakes.by_difficulty) +
             topRows("Tier preference", m.intakes.by_tier) +
             topRows("Intakes by source", m.intakes.by_source) +
-            (ga4Ok ? topRows("Sessions by source (GA4)", m.ga4.by_source) + topRows("Sessions by page (GA4)", m.ga4.by_page)
+            (ga4Ok ? topRows("Pilot sessions by source (GA4)", m.ga4.by_source) + topRows("Pilot sessions by page (overlap possible)", m.ga4.by_page)
                    : "<tr><td style='width:170px;color:#64748b;'>GA4</td><td style='color:#94a3b8;'>not connected — " + ((m.ga4||{}).error || "") + "</td></tr>") +
             topRows("CTA clicks by drug", Object.keys(m.events.by_drug || {}).reduce(function (acc, k) {
               var c = (m.events.by_drug[k] || {}).assist_cta_click; if (c) acc[k] = c; return acc;
